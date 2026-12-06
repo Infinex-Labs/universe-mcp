@@ -197,7 +197,12 @@
       "note": "NOAA's named 3-hour Kp feed only, not all SWPC products or arbitrary third-party source data. Preserve NOAA credit and no endorsement."
     },
     "nasa_donki": {
-      "status": "pending"
+      "status": "tested",
+      "tested_at": "2026-12-07",
+      "query_evidence": "docs/donki-flare-verification.md: local MCP anonymous historical M2M_CATALOG FLR date query, bounded listing and stable event lookup.",
+      "representative_asset_evidence": "docs/donki-flare-verification.md: native NASA CCMC FLR record with exact provider version page, matched class, region and UTC timings; no raw instrument files.",
+      "rights_evidence": "https://ccmc.gsfc.nasa.gov/tools/DONKI/#donki-rules-of-the-road",
+      "note": "Only the original NASA CCMC historical FLR research catalogue record is verified. Follow provider publication and collaboration guidance. No raw instrument bytes, other event types, operational data or redistribution rights claimed."
     },
     "sdo": {
       "status": "tested",

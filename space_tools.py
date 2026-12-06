@@ -14,6 +14,8 @@ from core import UpstreamError, http_bytes, http_json, remember, result
 PDS = "https://pds.mcp.nasa.gov/api/search/1/products"
 ASTROGEO = "https://stac.astrogeology.usgs.gov/api/search"
 DONKI = "https://ccmc.gsfc.nasa.gov/DONKI-API/get"
+DONKI_SITE = "https://ccmc.gsfc.nasa.gov"
+DONKI_RULES = DONKI_SITE + "/tools/DONKI/#donki-rules-of-the-road"
 SWPC = "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json"
 SBDB = "https://ssd-api.jpl.nasa.gov/sbdb.api"
 SBQ = "https://ssd-api.jpl.nasa.gov/sbdb_query.api"
@@ -188,7 +190,7 @@ def get_planetary_data(body: str = "mars", product_id: str = "", collection: str
 
 def get_solar_activity(start: date, end: date,
                        kind: Literal["FLR", "CME", "GST", "SEP"] = "FLR", limit: int = 10) -> dict[str, Any]:
-    """Retrieve bounded historical solar-event records from NASA CCMC DONKI."""
+    """Retrieve bounded NASA CCMC DONKI historical research records, not operational forecasts."""
     _bounded(limit)
     _window(start, end, 30)
     keys = {"FLR": ("flrID", "beginTime"), "CME": ("activityID", "startTime"),
@@ -201,14 +203,36 @@ def get_solar_activity(start: date, end: date,
         if not isinstance(raw, list):
             raise TypeError("Expected solar event list")
         id_key, time_key = keys[kind]
-        rows = [_record("nasa_donki", x[id_key], url + "?" + urlencode({"startDate": str(start), "endDate": str(end)}), event_type=kind,
-                        event_status="observed_event_catalogue", observed_at=x.get(time_key),
-                        instrument=x.get("instruments"), class_type=x.get("classType"),
-                        peak_at=x.get("peakTime"))
-                for x in raw[:limit] if x.get(id_key)]
+        query_url = url + "?" + urlencode({"startDate": str(start), "endDate": str(end)})
+        rows = []
+        for x in raw[:limit]:
+            if not isinstance(x, dict) or not isinstance(x.get(id_key), str) or not x[id_key]:
+                raise TypeError("Expected a native solar event identifier")
+            fields = {}
+            event_url = query_url
+            if kind == "FLR":
+                # Only construct links for this exact NASA origin and native event/version.
+                link = x.get("link")
+                match = re.fullmatch(re.escape(DONKI_SITE) + r"/DONKI/view/FLR/([1-9][0-9]{0,11})/-1",
+                                     link) if isinstance(link, str) else None
+                version = x.get("versionId")
+                if match and type(version) is int and 0 < version <= 999999:
+                    event_url = f"{DONKI_SITE}/DONKI/events/{match[1]}/{version}/"
+                    fields["native_version"] = version
+                fields.update(catalog=x.get("catalog"), end_at=x.get("endTime"),
+                              source_location=x.get("sourceLocation"),
+                              active_region_number=x.get("activeRegionNum"))
+            rows.append(_record("nasa_donki", x[id_key], event_url, event_type=kind,
+                                event_status="historical_research_catalogue", observed_at=x.get(time_key),
+                                instrument=x.get("instruments"), class_type=x.get("classType"),
+                                peak_at=x.get("peakTime"), access_policy_url=DONKI_RULES,
+                                credit="NASA CCMC DONKI", **fields))
+        warnings = ["Historical research catalogue, not an operational alert or original instrument data."]
+        if len(raw) > limit:
+            warnings.append("Results truncated; request a narrower time window.")
         return result("partial" if len(raw)>limit else ("success" if rows else "empty"),
                       source="nasa_donki", results=rows,
-                      warnings=["Results truncated; request a narrower time window."] if len(raw)>limit else [])
+                      warnings=warnings)
     except (UpstreamError, KeyError, TypeError, AttributeError) as exc:
         return _error("nasa_donki", exc)
 

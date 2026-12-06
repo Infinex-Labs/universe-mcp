@@ -505,8 +505,8 @@
         "search": [
           "none",
           null,
-          "https://ccmc.gsfc.nasa.gov/news/major-updates/",
-          "The direct CCMC flare probe returned data without a key. Check other DONKI operations independently."
+          "https://ccmc.gsfc.nasa.gov/tools/DONKI/",
+          "Anonymous historical CCMC event catalogue. Public FLR checked against an exact provider version page. Follow CCMC publication and collaboration guidance; not an operational feed."
         ]
       }
     }

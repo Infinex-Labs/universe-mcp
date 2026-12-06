@@ -1,0 +1,7 @@
+# NASA CCMC DONKI historical flare verification
+
+`get_solar_activity` accepts a short inclusive date window and a result limit. For FLR records it returns NASA metadata, including start/peak/end UTC, flare class, active region and source location when reported. It links the exact version page when the API provides the official native event URL and an integer version, otherwise it links the official query. Either link is directly usable for citation. No key is needed for this test.
+
+On 2026-12-07 UTC the MCP retrieved the native M2M_CATALOG FLR record `2024-10-03T12:08:00-FLR-001`. The separately served [NASA CCMC event 33693, version 4](https://ccmc.gsfc.nasa.gov/DONKI/events/33693/4/) matched class X9.0, active region 13842, location S15W05, the GOES-P instrument label, and start/peak/end at 12:08/12:18/12:27 UTC. The opt-in `python tests/live_donki_flare.py` uses the running local stdio server, checks truncation and record lookup, and compares the version-specific public page.
+
+Credit NASA CCMC DONKI and follow the [Rules of the Road and publication guidance](https://ccmc.gsfc.nasa.gov/tools/DONKI/#donki-rules-of-the-road), including their request to involve the relevant contributors and CCMC in event or validation studies. This is a historical research catalogue record, not an original instrument file, a calibrated flux series or an operational alert. This check does not cover CME, GST, SEP, third-party material or redistribution rights.
