@@ -2,12 +2,11 @@
 import json
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
 from verify import read_registry
 
 ROOT=Path(__file__).resolve().parent
 SCENARIOS=frozenset({"earth_history","andromeda_multiwave","nearby_exoplanets","mars_or_moon","solar_weather",
-                      "gw_strain","calibrated_spectrum","literature_linkage","failure_handling","remote_claude"})
+                      "gw_strain","calibrated_spectrum","literature_linkage","failure_handling","local_clean_install","local_claude_code","local_codex"})
 
 def assess(providers,scenarios):
     failures=[]
@@ -26,10 +25,9 @@ def assess(providers,scenarios):
         r=scenarios.get(key,{})
         if r.get("status")!="verified" or not r.get("evidence"):
             failures.append(f"{key}: acceptance not verified")
-        if key=="remote_claude" and r.get("status")=="verified":
-            p=urlsplit(r.get("endpoint",""))
-            if p.scheme!="https" or p.hostname in (None,"localhost","127.0.0.1","::1") or not r.get("client_version"):
-                failures.append("remote_claude: missing external HTTPS endpoint or real client version")
+        if key in {"local_claude_code","local_codex"} and r.get("status")=="verified":
+            if r.get("transport")!="stdio" or not r.get("client_version") or not r.get("tool_call"):
+                failures.append(f"{key}: requires actual local stdio client version and successful named tool call")
     return failures
 
 def main():
