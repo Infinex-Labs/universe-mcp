@@ -198,7 +198,7 @@
     },
     "nasa_donki": {
       "status": "tested",
-      "tested_at": "2026-12-07",
+      "tested_at": "2026-12-06",
       "query_evidence": "docs/donki-flare-verification.md: local MCP anonymous historical M2M_CATALOG FLR date query, bounded listing and stable event lookup.",
       "representative_asset_evidence": "docs/donki-flare-verification.md: native NASA CCMC FLR record with exact provider version page, matched class, region and UTC timings; no raw instrument files.",
       "rights_evidence": "https://ccmc.gsfc.nasa.gov/tools/DONKI/#donki-rules-of-the-road",
