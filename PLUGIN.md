@@ -15,6 +15,7 @@ python3.12 -m venv .venv
 claude --plugin-dir "$PWD"
 ```
 
+On first use, Claude Code can ask you to trust the checkout. Review it before approving.
 Inside Claude Code, check `/mcp` for the Universe server. Then try:
 
 - `/universe-mcp:universe-research What public Mars science imagery can I use? Cite a source and distinguish the science product from a preview.`

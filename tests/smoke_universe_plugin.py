@@ -27,7 +27,8 @@ async def run(live):
     procedure = content.split("## Examples of adapting the same skill", 1)[0].lower()
     assert all(t not in procedure for t in ("andromeda", "mars", "ps1_r"))
     assert "get_source_access" in procedure and "discover_datasets" in procedure
-    cfg = json.loads((ROOT / ".mcp.json").read_text())["mcpServers"]["universe"]
+    cfg = plug["mcpServers"]["universe"]
+    assert not (ROOT / ".mcp.json").exists(), "Plugin settings must not appear as a duplicate project server"
     assert cfg["type"] == "stdio" and cfg["command"] == "bash"
     argv = [arg.replace("${CLAUDE_PLUGIN_ROOT}", str(ROOT)) for arg in cfg["args"]]
     inherit = {"PATH", "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "ALL_PROXY", "SSL_CERT_FILE", "SSL_CERT_DIR"}
