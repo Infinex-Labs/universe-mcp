@@ -38,7 +38,7 @@ Every one of the 46 source targets in the PRD is in registry.tsv. “Response ve
 | ESA Planck | Direct PLA remains link-out. The separate IRSA mirror path read original PR3 LFI/HFI instrument model FITS; not Planck sky maps or direct PLA automation. |
 | NOAA SWPC | Separate observed and forecast series, preserve issue and valid timestamps. |
 | NASA DONKI | [New direct CCMC API](https://ccmc.gsfc.nasa.gov/news/major-updates/) returns public flare metadata; old API route returned 404. Verify remaining event families. |
-| SDO | Helioviewer is a preview/catalogue path. It does not prove calibrated FITS export from JSOC. |
+| SDO | Public AIA 335 Å [Helioviewer browse JP2](https://api.helioviewer.org/docs/v2/api/api_groups/jpeg2000.html) and exact stored header. Follow [NASA SDO browse-use conditions](https://sdo.gsfc.nasa.gov/data/rules.php) and credit NASA/SDO. No calibrated JSOC FITS export. |
 | SPDF | CDAWeb HAPI/REST; verify dataset variables, units, and bounded science samples. |
 | GWOSC | Public event and strain endpoints; honor pacing and attribution. Event metadata doesn't verify strain or waveform analysis. |
 | IceCube | Historical 2008–18 reconstructed track rows via HEASARC (live), separate from DR2 release metadata. No raw detector files or alerts; rights are per release. |

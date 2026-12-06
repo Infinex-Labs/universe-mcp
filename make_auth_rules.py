@@ -87,7 +87,9 @@ st=gated("account","Space-Track registered account","https://www.space-track.org
 add("space_track","registered_api",search=st,download=st)
 add("launch_library","public_api",search=public("https://thespacedevs.com/llapi","Anonymous standard access is rate-limited."))
 add("launch_library","higher_quota",search=gated("optional_key","The Space Devs API key","https://github.com/TheSpaceDevs/Tutorials/blob/main/faqs/faq_TSD.md","Only consider a key when the standard public quota is insufficient."))
-add("sdo","helioviewer_preview",search=public("https://api.helioviewer.org/docs/v2/api/index.html"))
+hv="https://api.helioviewer.org/docs/v2/api/api_groups/jpeg2000.html"
+add("sdo","helioviewer_preview",search=public(hv,"Public time-bounded SDO AIA 335 browse catalogue with exact stored image header."),
+    download=public(hv,"Named original Helioviewer browse JP2, not calibrated FITS. Credit NASA/SDO and follow the SDO browse-use conditions."))
 add("sdo","jsoc_science_export",download=gated("portal","JSOC export registration where required","https://sdo.gsfc.nasa.gov/data/dataaccess.php","Use the official archive route and confirm the exact export registration or email flow; Helioviewer previews do not prove calibrated FITS export."))
 add("esa_planck","legacy_archive",search=gated("portal",None,"https://pla.esac.esa.int/pla/","Direct ESA archive link-out. The IRSA Planck PR3 RIMO mirror has its own route."),
     download=gated("portal",None,"https://pla.esac.esa.int/pla/","Use the official product basket/download workflow until a supported machine route is verified."))

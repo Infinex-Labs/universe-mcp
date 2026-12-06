@@ -200,7 +200,12 @@
       "status": "pending"
     },
     "sdo": {
-      "status": "pending"
+      "status": "tested",
+      "tested_at": "2026-12-06",
+      "query_evidence": "docs/sdo-browse-verification.md: real AIA 335 closest-image query, exact stored header and tighter time-tolerance check through MCP.",
+      "representative_asset_evidence": "docs/sdo-browse-verification.md: full native original Helioviewer browse JP2 matched separately retrieved official v1 bytes, exact v2 FITS-derived header and embedded metadata.",
+      "rights_evidence": "https://sdo.gsfc.nasa.gov/data/rules.php ; https://api.helioviewer.org/docs/v2/api/api_groups/jpeg2000.html",
+      "note": "Only the named NASA SDO AIA 335 browse path is verified. Apply required credit and obtain PI consent for scientific analysis/publication of browse products. No calibrated JSOC FITS, inference from browse pixels, or mission-wide rehosting rights claimed."
     },
     "spdf": {
       "status": "tested",

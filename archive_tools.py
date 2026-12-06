@@ -3,7 +3,8 @@ import csv
 import io
 import re
 import gaia_dr3
-from datetime import date,datetime,timezone
+from datetime import date
+from sdo_preview import get_sdo_observation
 from typing import Any,Literal
 from urllib.parse import quote
 from defusedxml.common import DefusedXmlException
@@ -43,18 +44,6 @@ def search_nasa_datasets(query:str,limit:int=5,offset:int=0)->dict[str,Any]:
                 catalog_open=item.get("isopen"),published_at=item.get("metadata_created"),
                 source_url="https://data.nasa.gov/dataset/"+quote(item.get("name") or item["id"],safe="")))
         return _rows(src,records,next_offset=offset+limit if len(records)==limit else None)
-    except UpstreamError as e:return upstream_result(e,src)
-
-def get_sdo_observation(when:datetime,channel:Literal["335"]="335")->dict[str,Any]:
-    """Look up an SDO AIA 335 Å image preview observation near a UTC time."""
-    if when.tzinfo is None:raise ValueError("Supply an ISO timestamp with explicit timezone")
-    src="sdo"
-    try:
-        x=http_json("https://api.helioviewer.org/v2/getClosestImage/",params={"date":when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),"sourceId":14})
-        if not x.get("id") or not x.get("date"):return result("unexpected_response",source=src,results=[])
-        row=_save(src,x["id"],observed_at=x["date"],dataset_id="SDO AIA 335",kind="preview_metadata",
-                  wavelength_angstrom=335,source_url="https://helioviewer.org/",observation_id=x["id"])
-        return _rows(src,[row],warnings=["Actual observation may not match the requested time exactly; this route does not deliver a science FITS product."])
     except UpstreamError as e:return upstream_result(e,src)
 
 def search_vizier(ra_deg:float,dec_deg:float,radius_arcsec:float=10,limit:int=5,
