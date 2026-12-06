@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "universe": {
+      "type": "stdio",
+      "command": "bash",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/universe-stdio.sh"
+      ],
+      "env": {
+        "UNIVERSE_PLUGIN_DATA": "${CLAUDE_PLUGIN_DATA}"
+      }
+    }
+  }
+}
