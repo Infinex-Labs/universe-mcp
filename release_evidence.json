@@ -302,10 +302,20 @@
       "partial_evidence": "test_reports/http.txt and test_reports/stdio.txt",
       "note": "Local protocol verifies permission, rate limits, outages, malformed/empty/oversize responses, unknown records and actual local artifact expiry. Real signed upstream URL expiry and protected-provider paths are untested."
     },
-    "remote_claude": {
+    "local_clean_install": {
+      "status": "verified",
+      "evidence": "docs/local-verification.md#clean-install-and-stdio",
+      "note": "Fresh isolated Python 3.12 requirements installation on the sanitized ALMA baseline; 153 unit tests and real SDK stdio smoke pass."
+    },
+    "local_codex": {
       "status": "pending",
-      "partial_evidence": "test_reports/local-private-staging.json and test_reports/local-staging-loopback.json",
-      "note": "Local authenticated ASGI passed with a synthetic issuer/signing key and two MCP SDK identities. Real OAuth server, reachable HTTPS endpoint and actual Claude workflow are not tested."
+      "partial_evidence": "docs/local-verification.md#codex",
+      "note": "Fresh isolated Codex home and real local stdio registration/tool inventory pass on the installed CLI. Direct tool call blocked by managed platform sandbox while creating a clean ephemeral Codex thread. No auth or model access attempted."
+    },
+    "local_claude_code": {
+      "status": "pending",
+      "note": "Actual Claude Code validated the manifest and discovered the plugin server and skill. The managed test environment did not reach a Claude model-level tool call, so the client acceptance check is pending.",
+      "partial_evidence": "docs/local-verification.md#claude-code"
     }
   }
 }
