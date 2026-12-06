@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.universe/
+.env
+.env.*
+!.env.example
+.venv/
+*.sqlite*
+artifacts/
+coverage/
+.pytest_cache/
+test_reports/live-local.json

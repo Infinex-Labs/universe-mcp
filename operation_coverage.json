@@ -1,0 +1,293 @@
+{
+  "earthdata_cmr": {
+    "tool": "search_earth_observations",
+    "coverage": "Public CMR AOI and exact granule query; pinned LP DAAC MOD13Q1 v061 composite footprint, DOI and link-only browse. Earthdata Login for original HDF; no proxy or signed assets.",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "nasa_gibs": {
+    "tool": "get_gibs_tile",
+    "coverage": "Native geographic WMTS matrix and daily coverage validation for selected MODIS true-color 512px rendered previews only; no quantitative reflectance or other layers.",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "copernicus": {
+    "tool": "search_earth_observations",
+    "coverage": "Verified public CDSE Sentinel-2 L2A AOI and exact STAC metadata, original SAFE UUID and advertised B04/SCL band metadata. The separate OData original SAFE path requires OAuth and is not fetched by Universe.",
+    "stage": "implemented_or_link_out_subset",
+    "tools": [
+      "search_earth_observations",
+      "get_earth_imagery",
+      "get_source_access"
+    ]
+  },
+  "usgs_earthexplorer": {
+    "tool": "search_earth_observations",
+    "coverage": "Public LandsatLook Collection 2 exact STAC metadata tested live; separate local USGS M2M Landsat 8/9 metadata opt-in verified with synthetic credentials only; no download.",
+    "stage": "implemented_or_link_out_subset",
+    "tools": [
+      "search_earth_observations",
+      "get_earth_imagery",
+      "get_archive_access"
+    ]
+  },
+  "earth_search": {
+    "tool": "search_earth_observations",
+    "coverage": "Public STAC metadata; scoped, bounded Sentinel-2 Collection 1 Level-2A COG crops with an embedded Copernicus notice and source year.",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "planetary_computer": {
+    "tool": "search_earth_observations",
+    "coverage": "STAC search and exact metadata; signing not proxied",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "nasa_firms": {
+    "tool": "search_active_fires",
+    "coverage": "Local MAP_KEY-aware area adapter; real key not tested",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "noaa_ncei": {
+    "tool": "search_noaa_climate",
+    "coverage": "Domestic GHCN-Daily normalized measurements and native attributes. Verified Central Park against original DLY; non-U.S. link-out and local CDO synthetic only.",
+    "stage": "verified_public_subset",
+    "tools": [
+      "search_noaa_climate",
+      "search_noaa_cdo_daily"
+    ],
+    "fixture": "test_reports/live-ghcn-daily.jsonl"
+  },
+  "asf": {
+    "tool": "search_earth_observations",
+    "coverage": "Search plus exact metadata; protected download link-out",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "isro_bhoonidhi": {
+    "tool": "get_archive_access",
+    "coverage": "Bhoonidhi authorized access instructions only; machine adapter pending",
+    "stage": "preflight_or_link_out_only"
+  },
+  "jaxa_gportal": {
+    "tool": "search_jaxa_collections",
+    "coverage": "Live public CSW collection metadata. Separate granule endpoint not verified; downloads stay at registered-user portal.",
+    "stage": "implemented_or_link_out_subset",
+    "tools": [
+      "search_jaxa_collections",
+      "get_archive_access"
+    ]
+  },
+  "eumetsat": {
+    "tool": "search_eumetsat_products",
+    "coverage": "Live public OpenSearch discovery and exact Browse product metadata; independent OAuth download still pending.",
+    "stage": "implemented_or_link_out_subset",
+    "tools": [
+      "get_eumetsat_collection",
+      "search_eumetsat_products",
+      "get_eumetsat_product"
+    ]
+  },
+  "mast": {
+    "tool": "search_telescope_observations",
+    "coverage": "Public MAST telescope discovery and a named Pan-STARRS1 stack science cutout, with native pixel validation, scoped source credit and use guidance. DSS is provider links only and not commercially cleared.",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "simbad": {
+    "tool": "search_astronomical_objects",
+    "coverage": "Object lookup with explicit mirror fallback",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "vizier": {
+    "tool": "search_vizier",
+    "coverage": "Named Gaia DR3 CfA cone verified and compared with official ESA source precision; local noncommercial research only. Hosted link-out to the specific CDS catalogue. Other catalogue terms differ.",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "ned": {
+    "tool": "search_astronomical_objects",
+    "coverage": "Public object/cone lookup",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "irsa": {
+    "tool": "query_scientific_catalogue",
+    "coverage": "Public infrared catalogue subset and original calibrated 2MASS All-Sky Atlas, with native pixel validation and survey-specific acknowledgments.",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "gaia": {
+    "tool": "get_gaia_dr3_source",
+    "coverage": "Exact DR3 Main Source Catalogue reference, bounded single-row lookup and fixed cone template, noncommercial local use only. Hosted link-out per ESA archive terms. ESA TAP availability can vary.",
+    "stage": "implemented_or_link_out_subset",
+    "tools": [
+      "get_gaia_dr3_source",
+      "query_scientific_catalogue",
+      "get_source_access"
+    ]
+  },
+  "esasky": {
+    "tool": "get_archive_access",
+    "coverage": "Official programmatic guidance; representative observation search not yet verified",
+    "stage": "preflight_or_link_out_only"
+  },
+  "nasa_open_apis": {
+    "tool": "get_nasa_image",
+    "coverage": "NASA image catalogue metadata; other NASA open APIs remain explicit per route",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "data_nasa_gov": {
+    "tool": "search_nasa_datasets",
+    "coverage": "Public NASA catalogue through CKAN; source licensing preserved",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "nasa_pds": {
+    "tool": "get_planetary_data",
+    "coverage": "Collection/exact discovery and original public InSight RAD fixed row, archive DOI and scoped NASA-led data policy. Other profiles not integrated.",
+    "stage": "verified_public_subset",
+    "tools": [
+      "get_planetary_data",
+      "search_pds_collections",
+      "get_insight_rad_record"
+    ],
+    "fixture": "test_reports/live-insight-policy-recheck.jsonl"
+  },
+  "usgs_astrogeology": {
+    "tool": "get_planetary_data",
+    "coverage": "Planetary STAC plus exact public HiRISE uncontrolled red ARD bounded sample in Mars raster indices, making no Earth transformation.",
+    "stage": "verified_public_subset",
+    "fixture": "test_reports/live-planetary-assets.jsonl",
+    "tools": [
+      "get_planetary_data",
+      "get_hirise_ard_sample"
+    ]
+  },
+  "moon_trek": {
+    "tool": "get_moon_trek_tile",
+    "coverage": "Matched verified WMTS capabilities and original rendered 256x256 Lunar WAC raster; lunar native bounds, not instrument radiance.",
+    "stage": "verified_public_subset",
+    "fixture": "test_reports/live-planetary-assets.jsonl"
+  },
+  "nasa_exoplanet_archive": {
+    "tool": "search_exoplanets",
+    "coverage": "Original TAP PSCompPars and TOI catalogue rows matched independent CSV; confirmed and PC/APC candidate status, signed uncertainty, limit flags and citations.",
+    "stage": "verified_public_subset",
+    "fixture": "test_reports/live-exoplanet-catalogues.jsonl"
+  },
+  "jpl_horizons": {
+    "tool": "get_ephemeris",
+    "coverage": "Natural bodies, geocentric RA/Dec",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "heasarc": {
+    "tool": "query_scientific_catalogue",
+    "coverage": "Live Chandra/XMM cone searches and ICECUBEPSC catalogue via bounded binary VOTable, never follows DataLink metadata; mission raw assets separate.",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "sdss": {
+    "tool": "search_sdss_spectra",
+    "coverage": "Exact DR17 SpecObjAll identity plus original DR17 legacy run2d=26 optical coadded FITS. DR20 catalogue view remains a separate route.",
+    "stage": "verified_public_subset",
+    "fixture": "test_reports/live-sdss-coadd.jsonl",
+    "tools": [
+      "search_sdss_spectra",
+      "get_sdss_dr17_optical_spectrum"
+    ]
+  },
+  "eso": {
+    "tool": "search_eso_public_observations",
+    "coverage": "Bounded ObsCore public-only search path; live sample pending",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "alma": {
+    "tool": "search_radio_observations",
+    "coverage": "Public observation metadata; scoped original AS 209 DSHARP author profile and bounded native calibrated Stokes I FITS from the named release. Public rights checked; no full data or proprietary download.",
+    "stage": "implemented_or_link_out_subset",
+    "tools": [
+      "search_radio_observations",
+      "get_alma_dsharp_continuum",
+      "get_source_access"
+    ]
+  },
+  "nasa_lambda": {
+    "tool": "get_wmap_ilc_sample",
+    "coverage": "Native Galactic HEALPix NESTED WMAP DR5 nine-year ILC temperatures, one exact public FITS, bounded 1–32 pixels. Other LAMBDA maps are references only.",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "esa_planck": {
+    "tool": "get_planck_bandpass",
+    "coverage": "Pinned PR3 LFI/HFI instrument bandpass FITS via official IRSA mirror; direct ESA PLA and sky maps remain link-out",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "noaa_swpc": {
+    "tool": "get_space_weather",
+    "coverage": "Original anonymous NOAA 3-hour Kp JSON with separate provider-labelled observations, estimates and forecasts. No issuance time or operational alerts.",
+    "stage": "verified_public_subset",
+    "fixture": "test_reports/live-release-assets.jsonl"
+  },
+  "nasa_donki": {
+    "tool": "get_solar_activity",
+    "coverage": "Direct NASA CCMC public event routes",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "sdo": {
+    "tool": "get_sdo_observation",
+    "coverage": "Helioviewer preview observation metadata; not JSOC FITS",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "spdf": {
+    "tool": "get_space_plasma_timeseries",
+    "coverage": "ACE MAG Level 2 original 16-second magnitude and optional GSE vectors via CDAWeb HAPI. One native CDF independently matched; no general CDAWeb or realtime feed.",
+    "stage": "verified_public_subset",
+    "fixture": "test_reports/live-spdf-ace.jsonl"
+  },
+  "gwosc": {
+    "tool": "search_gravitational_waves",
+    "coverage": "Live event metadata plus pinned original H1/L1 GW150914 V2 32-second HDF5 strain, native quality masks and derived plots.",
+    "stage": "verified_public_subset",
+    "fixture": "test_reports/live-release-assets.jsonl"
+  },
+  "icecube": {
+    "tool": "search_icecube_track_candidates",
+    "coverage": "2008–18 reconstructed track candidates via HEASARC; separate DR2 release metadata, not real-time alerts or raw detector events.",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "breakthrough_listen": {
+    "tool": "get_frb121102_bursts",
+    "coverage": "Original released Zhang et al. FRB 121102 Table 2 CSV via Berkeley SETI, digest-bound paging and units. General filterbank archive remains link-out.",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "nasa_osdr": {
+    "tool": "search_space_biology",
+    "coverage": "Public mission metadata only",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "nasa_ntrs": {
+    "tool": "search_technical_reports",
+    "coverage": "Public report metadata only",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "arxiv": {
+    "tool": "search_research_papers",
+    "coverage": "Atom query; returns source links and preprint status",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "nasa_ads": {
+    "tool": "search_research_papers",
+    "coverage": "Official link-out only due to reuse terms",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "celestrak": {
+    "tool": "search_orbital_objects",
+    "coverage": "Public ISS GP and explicit epoch for civilian education",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "space_track": {
+    "tool": "get_source_access",
+    "coverage": "Account and terms; protected API tests pending",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "launch_library": {
+    "tool": "search_launches",
+    "coverage": "Public launches and separate missions route",
+    "stage": "implemented_or_link_out_subset"
+  },
+  "pierre_auger": {
+    "tool": "get_auger_phase1_showers",
+    "coverage": "Extra source; original Phase-I SD and hybrid summary tables, grouped into one row per event. No raw traces or full open release.",
+    "stage": "verified_public_subset",
+    "evidence": "test_reports/live-auger-phase1.jsonl"
+  }
+}

@@ -1,0 +1,1036 @@
+{
+  "nasa_gibs": {
+    "default": "modis_truecolor_wmts",
+    "routes": {
+      "modis_truecolor_wmts": {
+        "search": [
+          "none",
+          null,
+          "https://nasa-gibs.github.io/gibs-api-docs/access-basics/",
+          "Public Terra/Aqua MODIS rendered imagery layer metadata and daily coverage."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://nasa-gibs.github.io/gibs-api-docs/access-basics/",
+          "Anonymous official 512px rendered JPEG links. Check the named layer credits; raw science data have different routes."
+        ]
+      }
+    }
+  },
+  "earth_search": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://registry.opendata.aws/sentinel-2-l2a-cogs/",
+          "Public catalogue; asset access and rights vary by collection."
+        ]
+      },
+      "sentinel2_c1_public_cog": {
+        "search": [
+          "none",
+          null,
+          "https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a",
+          "Named public Collection 1 Level-2A STAC."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://registry.opendata.aws/sentinel-2-l2a-cogs/",
+          "Bounded public Sentinel-2 COG ranges; cropped artefacts preserve source credit and legal notice. Other collections not covered."
+        ]
+      }
+    }
+  },
+  "earthdata_cmr": {
+    "default": "cmr_public",
+    "routes": {
+      "cmr_public": {
+        "search": [
+          "none",
+          null,
+          "https://cmr.earthdata.nasa.gov/search/site/docs/search/api.html",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ],
+        "download": [
+          "not_verified",
+          null,
+          "https://urs.earthdata.nasa.gov/documentation/for_users/user_token",
+          "Inspect the exact granule and DAAC. Some assets are anonymous and others require Earthdata Login."
+        ]
+      },
+      "lpcloud_mod13q1_v061": {
+        "search": [
+          "none",
+          null,
+          "https://cmr.earthdata.nasa.gov/search/concepts/C1748066515-LPCLOUD.html",
+          "Exact LP DAAC Terra MODIS v061 public CMR granule metadata."
+        ],
+        "download": [
+          "account",
+          "NASA Earthdata Login account",
+          "https://git.earthdata.nasa.gov/projects/LPDUR/repos/lpdaac_cloud_data_access/browse",
+          "Original LP DAAC HDF requires Earthdata Login; Universe links to the provider without signing, proxying or following asset redirects."
+        ]
+      },
+      "earthdata_protected": {
+        "search": [
+          "token",
+          "Earthdata Login bearer token",
+          "https://urs.earthdata.nasa.gov/documentation/for_users/user_token",
+          "Only for Earthdata-authorized metadata."
+        ],
+        "download": [
+          "token",
+          "Earthdata Login bearer token",
+          "https://urs.earthdata.nasa.gov/documentation/for_users/user_token",
+          "Connect Earthdata for this protected collection; provider approval can also apply."
+        ]
+      }
+    }
+  },
+  "asf": {
+    "default": "sentinel_search",
+    "routes": {
+      "sentinel_search": {
+        "search": [
+          "none",
+          null,
+          "https://docs.asf.alaska.edu/api/basics/",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ],
+        "download": [
+          "account",
+          "NASA Earthdata Login",
+          "https://docs.asf.alaska.edu/asf_search/downloading/",
+          "Connect an Earthdata account for protected ASF files; some missions have additional agreements."
+        ]
+      }
+    }
+  },
+  "copernicus": {
+    "default": "stac",
+    "routes": {
+      "stac": {
+        "search": [
+          "none",
+          null,
+          "https://documentation.dataspace.copernicus.eu/APIs/STAC.html",
+          "Public metadata; Sentinel-2 L2A coverage includes exact sensing time, tile and protected SAFE package identity."
+        ],
+        "download": [
+          "oauth",
+          "Copernicus Data Space bearer token",
+          "https://documentation.dataspace.copernicus.eu/notebook-samples/sentinelhub/getting_started/migration_from_scihub_guide.html",
+          "Original Sentinel-2 L2A SAFE package OData requires a Copernicus account and access token. Universe does not retrieve the package."
+        ]
+      },
+      "sentinel_hub": {
+        "process": [
+          "oauth",
+          "Copernicus OAuth client ID and secret",
+          "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Overview/Authentication.html",
+          "Connect an application configured for Sentinel Hub Processing."
+        ]
+      }
+    }
+  },
+  "usgs_earthexplorer": {
+    "default": "m2m",
+    "routes": {
+      "m2m": {
+        "search": [
+          "token",
+          "ERS account and M2M application token",
+          "https://www.usgs.gov/media/files/m2m-application-token-documentation",
+          "Create an M2M Application Token in an eligible USGS ERS account; use login-token, not the user's password."
+        ],
+        "download": [
+          "token",
+          "ERS account and M2M application token",
+          "https://www.usgs.gov/media/files/m2m-application-token-documentation",
+          "Create an M2M Application Token in an eligible USGS ERS account; use login-token, not the user's password."
+        ]
+      },
+      "landsatlook_stac": {
+        "search": [
+          "none",
+          null,
+          "https://landsatlook.usgs.gov/stac-server",
+          "Public Landsat Collection 2 metadata. Separate from the credentialed M2M and cloud data access paths."
+        ]
+      }
+    }
+  },
+  "nasa_firms": {
+    "default": "area_api",
+    "routes": {
+      "area_api": {
+        "search": [
+          "api_key",
+          "FIRMS MAP_KEY",
+          "https://firms.modaps.eosdis.nasa.gov/api/map_key/",
+          "NASA FIRMS needs a MAP_KEY for this area query. Create one with NASA, add it to your local Universe MCP configuration, then retry."
+        ],
+        "download": [
+          "api_key",
+          "FIRMS MAP_KEY",
+          "https://firms.modaps.eosdis.nasa.gov/api/map_key/",
+          "NASA FIRMS needs a MAP_KEY for this area query. Create one with NASA, add it to your local Universe MCP configuration, then retry."
+        ]
+      }
+    }
+  },
+  "noaa_ncei": {
+    "default": "access_data_service",
+    "routes": {
+      "access_data_service": {
+        "search": [
+          "none",
+          null,
+          "https://www.ncei.noaa.gov/access/search/documentation/data-service/",
+          "Anonymous U.S. GHCN-Daily subset. Non-U.S. stations link out under NCEI data-use guidance."
+        ]
+      },
+      "cdo_v2": {
+        "search": [
+          "token",
+          "NOAA CDO Web Services token",
+          "https://www.ncei.noaa.gov/cdo-web/token",
+          "CDO needs a token. The separately named NCEI Access Data Service route has a public subset."
+        ]
+      }
+    }
+  },
+  "isro_bhoonidhi": {
+    "default": "stac_api",
+    "routes": {
+      "stac_api": {
+        "search": [
+          "account",
+          "Bhoonidhi account / API bearer token",
+          "https://bhoonidhi.nrsc.gov.in/bhoonidhi-api/index.html",
+          "Use eligible Bhoonidhi credentials through the provider's API authorization flow. Some datasets still need purchase or approval."
+        ],
+        "download": [
+          "account",
+          "Bhoonidhi account / API bearer token",
+          "https://bhoonidhi.nrsc.gov.in/bhoonidhi-api/index.html",
+          "Use eligible Bhoonidhi credentials through the provider's API authorization flow. Some datasets still need purchase or approval."
+        ]
+      }
+    }
+  },
+  "jaxa_gportal": {
+    "default": "gportal",
+    "routes": {
+      "gportal": {
+        "search": [
+          "none",
+          null,
+          "https://eolp.jaxa.jp/webapi/references/csw.html",
+          "The selected public metadata/CSW route does not ask for a G-Portal account."
+        ],
+        "download": [
+          "portal",
+          "Registered G-Portal account",
+          "https://www.gportal.jaxa.jp/user/regist?lang=en",
+          "Sign in directly to JAXA to obtain permitted products. No key-collection or password relay is implemented."
+        ]
+      }
+    }
+  },
+  "eumetsat": {
+    "default": "datastore_v2",
+    "routes": {
+      "datastore_v2": {
+        "search": [
+          "none",
+          null,
+          "https://api.eumetsat.int/data/browse/",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ],
+        "download": [
+          "oauth",
+          "EUMETSAT User Portal OAuth",
+          "https://user.eumetsat.int/news-events/events/tra.events.2776",
+          "Use EUMDAC 4.0 or documented OAuth2 for Data Access v2."
+        ]
+      },
+      "datastore_legacy": {
+        "download": [
+          "token",
+          "EO Portal consumer key and secret (legacy)",
+          "https://user.eumetsat.int/resources/user-guides/frequently-asked-questions-for-data-store",
+          "Legacy access only where supported; prefer v2 OAuth."
+        ]
+      }
+    }
+  },
+  "planetary_computer": {
+    "default": "stac",
+    "routes": {
+      "stac": {
+        "search": [
+          "none",
+          null,
+          "https://planetarycomputer.microsoft.com/docs/quickstarts/reading-stac/",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ],
+        "download": [
+          "signed_asset",
+          "Expiring SAS URL",
+          "https://planetarycomputer.microsoft.com/docs/concepts/sas/",
+          "Sign through the Data Access API or SDK when required; this is normally server-side and not a pasted user key. Some releases may have additional requirements."
+        ]
+      }
+    }
+  },
+  "irsa": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://irsa.ipac.caltech.edu/docs/program_interface/",
+          "No individual credential documented for this named public catalogue path. This does not verify the download or every dataset."
+        ]
+      },
+      "2mass_all_sky_atlas": {
+        "search": [
+          "none",
+          null,
+          "https://irsa.ipac.caltech.edu/docs/program_interface/sia_2mass_allsky.html",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://irsa.ipac.caltech.edu/docs/program_interface/sia_2mass_allsky.html",
+          "Original public All-Sky Atlas FITS; Universe verifies it and links to IRSA, without rehosting."
+        ]
+      }
+    }
+  },
+  "mast": {
+    "default": "public",
+    "routes": {
+      "public": {
+        "search": [
+          "none",
+          null,
+          "https://jwst-docs.stsci.edu/accessing-jwst-data/mast-api-access",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://jwst-docs.stsci.edu/accessing-jwst-data/mast-api-access",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ]
+      },
+      "panstarrs_stack_cutout": {
+        "search": [
+          "none",
+          null,
+          "https://outerspace.stsci.edu/spaces/PANSTARRS/pages/298812251/PS1%2BImage%2BCutout%2BService",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://outerspace.stsci.edu/spaces/PANSTARRS/pages/298812251/PS1%2BImage%2BCutout%2BService",
+          "Anonymous bounded PS1 optical stack science cutouts; other missions and redistribution are separate."
+        ]
+      },
+      "exclusive_access": {
+        "download": [
+          "entitlement",
+          "MyST account and Auth.MAST token",
+          "https://jwst-docs.stsci.edu/accessing-jwst-data/mast-api-access",
+          "Only an eligible user can access EAP products. The public Universe MCP does not unlock embargoed data."
+        ]
+      }
+    }
+  },
+  "eso": {
+    "default": "public",
+    "routes": {
+      "public": {
+        "search": [
+          "none",
+          null,
+          "https://archive.hq.eso.org/cms/eso-data/programmatic-access/authentication-and-authorisation.html",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://archive.hq.eso.org/cms/eso-data/programmatic-access/authentication-and-authorisation.html",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ]
+      },
+      "proprietary": {
+        "search": [
+          "entitlement",
+          "ESO account and OAuth/OIDC token",
+          "https://archive.hq.eso.org/cms/eso-data/programmatic-access/authentication-and-authorisation.html",
+          "User must already have metadata permission; public Universe MCP only handles released products."
+        ],
+        "download": [
+          "entitlement",
+          "ESO account and OAuth/OIDC token",
+          "https://archive.hq.eso.org/cms/eso-data/programmatic-access/authentication-and-authorisation.html",
+          "User must already have file permission; public Universe MCP only handles released products."
+        ]
+      }
+    }
+  },
+  "alma": {
+    "default": "public",
+    "routes": {
+      "public": {
+        "search": [
+          "none",
+          null,
+          "https://almascience.eso.org/alma-data/alma-data-b-1",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://almascience.eso.org/alma-data/alma-data-b-1",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ]
+      },
+      "dsharp_as209_continuum": {
+        "search": [
+          "none",
+          null,
+          "https://almascience.eso.org/almadata/lp/DSHARP/",
+          "Named public DSHARP AS 209 processing release, original author radial profile and fixed calibrated sample."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://almascience.eso.org/almadata/lp/DSHARP/",
+          "Original FITS and radial profile are available at ALMA; no full-file relay. Use ALMA project acknowledgement and cite DSHARP; other datasets and republication are separate."
+        ]
+      },
+      "proprietary": {
+        "download": [
+          "entitlement",
+          "Authorized ALMA account",
+          "https://almascience.eso.org/alma-data/alma-data-b-1",
+          "Only eligible investigators or delegates; proprietary data is outside the public product."
+        ]
+      }
+    }
+  },
+  "gaia": {
+    "default": "public_tap",
+    "routes": {
+      "public_tap": {
+        "search": [
+          "none",
+          null,
+          "https://www.cosmos.esa.int/web/gaia-users/archive/programmatic-access",
+          "No credential for DR3 TAP. Bounded rows for local noncommercial research or education only; hosted returns an archive link."
+        ],
+        "download": [
+          "rights",
+          "ESA authorization for commercial use",
+          "https://www.cosmos.esa.int/web/esdc/terms-and-conditions",
+          "CC BY-NC 3.0 IGO; commercial use requires prior authorization. No bulk feed is enabled."
+        ]
+      },
+      "private_workspace": {
+        "process": [
+          "account",
+          "ESA Gaia Archive account",
+          "https://www.cosmos.esa.int/web/gaia-users/archive/programmatic-access",
+          "Account needed for personal workspace features; ordinary public queries don't require it."
+        ]
+      }
+    }
+  },
+  "vizier": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://cdsarc.cds.unistra.fr/viz-bin/cat/I/355",
+          "No credential for the named Gaia DR3 CfA mirror. Local noncommercial rows only; hosted returns a CDS link."
+        ],
+        "download": [
+          "rights",
+          "ESA authorization for commercial use",
+          "https://www.cosmos.esa.int/web/esdc/terms-and-conditions",
+          "The named VizieR Gaia catalogue does not change ESA Gaia data terms; no bulk feed is enabled."
+        ]
+      }
+    }
+  },
+  "nasa_open_apis": {
+    "default": "apod_latest",
+    "routes": {
+      "apod_latest": {
+        "search": [
+          "none",
+          null,
+          "https://science.nasa.gov/wp-json/wp/v2/apod-basic/",
+          "The replacement APOD latest feed was anonymous; image reuse rights and historical date semantics are separate."
+        ]
+      },
+      "api_nasa_gov": {
+        "search": [
+          "api_key",
+          "NASA api.nasa.gov key",
+          "https://api.nasa.gov/assets/html/authentication.html",
+          "For API routes that still require it. Some accept a quota-limited DEMO_KEY. Do not apply a global NASA credential rule."
+        ]
+      }
+    }
+  },
+  "nasa_donki": {
+    "default": "ccmc_public",
+    "routes": {
+      "ccmc_public": {
+        "search": [
+          "none",
+          null,
+          "https://ccmc.gsfc.nasa.gov/news/major-updates/",
+          "The direct CCMC flare probe returned data without a key. Check other DONKI operations independently."
+        ]
+      }
+    }
+  },
+  "nasa_ads": {
+    "default": "public_service",
+    "routes": {
+      "public_service": {
+        "search": [
+          "rights",
+          "ADS API bearer token and permission for redistribution",
+          "https://ui.adsabs.harvard.edu/help/terms/",
+          "Display official links only. A user-supplied bearer token does not authorize serving API-derived records to third parties."
+        ]
+      },
+      "authorized_private": {
+        "search": [
+          "token",
+          "ADS API bearer token",
+          "https://ui.adsabs.harvard.edu/help/api/",
+          "Private eligible API use only. The prototype does not connect to ADS or serve results."
+        ]
+      }
+    }
+  },
+  "space_track": {
+    "default": "registered_api",
+    "routes": {
+      "registered_api": {
+        "search": [
+          "account",
+          "Space-Track registered account",
+          "https://www.space-track.org/documentation",
+          "Use eligible account authorization under Space-Track terms. Do not collect the password in chat or expose restricted tiers."
+        ],
+        "download": [
+          "account",
+          "Space-Track registered account",
+          "https://www.space-track.org/documentation",
+          "Use eligible account authorization under Space-Track terms. Do not collect the password in chat or expose restricted tiers."
+        ]
+      }
+    }
+  },
+  "launch_library": {
+    "default": "public_api",
+    "routes": {
+      "public_api": {
+        "search": [
+          "none",
+          null,
+          "https://thespacedevs.com/llapi",
+          "Anonymous standard access is rate-limited."
+        ]
+      },
+      "higher_quota": {
+        "search": [
+          "optional_key",
+          "The Space Devs API key",
+          "https://github.com/TheSpaceDevs/Tutorials/blob/main/faqs/faq_TSD.md",
+          "Only consider a key when the standard public quota is insufficient."
+        ]
+      }
+    }
+  },
+  "sdo": {
+    "default": "helioviewer_preview",
+    "routes": {
+      "helioviewer_preview": {
+        "search": [
+          "none",
+          null,
+          "https://api.helioviewer.org/docs/v2/api/index.html",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ]
+      },
+      "jsoc_science_export": {
+        "download": [
+          "portal",
+          "JSOC export registration where required",
+          "https://sdo.gsfc.nasa.gov/data/dataaccess.php",
+          "Use the official archive route and confirm the exact export registration or email flow; Helioviewer previews do not prove calibrated FITS export."
+        ]
+      }
+    }
+  },
+  "esa_planck": {
+    "default": "legacy_archive",
+    "routes": {
+      "legacy_archive": {
+        "search": [
+          "portal",
+          null,
+          "https://pla.esac.esa.int/pla/",
+          "Direct ESA archive link-out. The IRSA Planck PR3 RIMO mirror has its own route."
+        ],
+        "download": [
+          "portal",
+          null,
+          "https://pla.esac.esa.int/pla/",
+          "Use the official product basket/download workflow until a supported machine route is verified."
+        ]
+      },
+      "irsa_pr3_rimo": {
+        "search": [
+          "none",
+          null,
+          "https://irsa.ipac.caltech.edu/data/Planck/release_3/ancillary-data/",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://irsa.ipac.caltech.edu/data/Planck/release_3/ancillary-data/",
+          "Anonymous, pinned LFI and HFI instrument-model FITS from the NASA/IPAC mirror. Not direct PLA access or map download."
+        ]
+      }
+    }
+  },
+  "breakthrough_listen": {
+    "default": "released_sample",
+    "routes": {
+      "released_sample": {
+        "download": [
+          "none",
+          null,
+          "https://breakthroughinitiatives.org/opendatasearch",
+          "No login for the sampled/released subset only; any other product needs individual review."
+        ]
+      },
+      "frb121102_table2": {
+        "search": [
+          "none",
+          null,
+          "https://seti.berkeley.edu/frb-machine/technical.html",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://seti.berkeley.edu/frb-machine/technical.html",
+          "Anonymous original released Table 2 CSV, CC BY 4.0 with attribution. Other data families are separate."
+        ]
+      }
+    }
+  },
+  "icecube": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://icecube.wisc.edu/science/data-releases/",
+          "Public release metadata. File and reuse rules depend on the exact release."
+        ]
+      },
+      "heasarc_icecubepsc": {
+        "search": [
+          "none",
+          null,
+          "https://heasarc.gsfc.nasa.gov/W3Browse/all/icecubepsc.html",
+          "Public 2008–2018 track candidate catalogue through HEASARC; not original detector file access."
+        ]
+      }
+    }
+  },
+  "spdf": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://cdaweb.gsfc.nasa.gov/WebServices/",
+          "General CDAWeb catalogue reference; the verified sample is the explicit ACE MAG route."
+        ]
+      },
+      "ace_mag_16s": {
+        "search": [
+          "none",
+          null,
+          "https://spase-metadata.org/NASA/NumericalData/ACE/MAG/L2/PT16S",
+          "Anonymous bounded ACE MAG HAPI data. Review ACE Level 2 data use guidance."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://spdf.gsfc.nasa.gov/pub/data/ace/mag/level_2_cdaweb/mfi_h0/",
+          "Original ACE science CDF downloads at SPDF; Universe MCP does not rehost the files."
+        ]
+      }
+    }
+  },
+  "noaa_swpc": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://www.swpc.noaa.gov/products-and-data",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ]
+      },
+      "kp_3hour": {
+        "search": [
+          "none",
+          null,
+          "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json",
+          "Anonymous NOAA 3-hour Kp rows, with observations, estimates and forecasts distinct."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json",
+          "Original operational NOAA JSON product. No NOAA endorsement or operational alert guarantees."
+        ]
+      }
+    }
+  },
+  "gwosc": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://gwosc.org/api/",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ]
+      },
+      "gw150914_strain": {
+        "search": [
+          "none",
+          null,
+          "https://gwosc.org/events/GW150914/",
+          "Official event metadata is distinct from the detector files."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://gwosc.org/events/GW150914/",
+          "Anonymous GW150914 32-second H1/L1 V2 4096 Hz HDF5 originals; CC BY 4.0 and GWOSC acknowledgements."
+        ]
+      }
+    }
+  },
+  "nasa_pds": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://pds.nasa.gov/datasearch/pds4-search/",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ]
+      },
+      "insight_rad_raw": {
+        "search": [
+          "none",
+          null,
+          "https://pds-geosciences.wustl.edu/missions/insight/hp3rad.htm",
+          "Exact versioned public InSight RAD record."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://pds-geosciences.wustl.edu/missions/insight/hp3rad.htm",
+          "Original archive label and a bounded native RAD row. Instrument counts are not calibrated temperatures."
+        ]
+      }
+    }
+  },
+  "nasa_exoplanet_archive": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html",
+          "Anonymous bounded TAP PSCompPars and TOI table queries; respect archive and original publication attribution."
+        ]
+      }
+    }
+  },
+  "sdss": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://www.sdss.org/dr20/data_access/",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ]
+      },
+      "dr17_legacy_lite": {
+        "search": [
+          "none",
+          null,
+          "https://www.sdss4.org/dr17/spectro/spectro_access/",
+          "No account for exact SpecObjAll released row lookup."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://www.sdss4.org/dr17/spectro/spectro_access/",
+          "No authentication for original public DR17 legacy run2d=26 coadded lite FITS. The archive is the source of record."
+        ]
+      }
+    }
+  },
+  "moon_trek": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://trek.nasa.gov/tiles/apidoc/trekAPI.html",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ]
+      },
+      "lro_wac_wmts": {
+        "search": [
+          "none",
+          null,
+          "https://trek.nasa.gov/tiles/apidoc/trekAPI.html",
+          "Anonymous published global lunar tile matrix."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://trek.nasa.gov/tiles/apidoc/trekAPI.html",
+          "Original rendered LRO WAC moon tile; not calibrated science pixels."
+        ]
+      }
+    }
+  },
+  "usgs_astrogeology": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://www.usgs.gov/centers/astrogeology-science-center/science/analysis-ready-data",
+          "No individual key for the listed public route. Data and reuse terms still apply."
+        ]
+      },
+      "hirise_ard_red": {
+        "search": [
+          "none",
+          null,
+          "https://www.usgs.gov/centers/astrogeology-science-center/science/analysis-ready-data",
+          "Exact published CC0 Mars HiRISE ARD STAC row."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://www.usgs.gov/centers/astrogeology-science-center/science/analysis-ready-data",
+          "Bounded native sample from published public COG; credit USGS Astrogeology and HiRISE."
+        ]
+      }
+    }
+  },
+  "nasa_lambda": {
+    "default": "released_sample",
+    "routes": {
+      "released_sample": {
+        "download": [
+          "none",
+          null,
+          "https://lambda.gsfc.nasa.gov/product/aws/",
+          "Other known archive references are separate; header checks do not validate a science file."
+        ]
+      },
+      "wmap_dr5_ilc": {
+        "search": [
+          "none",
+          null,
+          "https://lambda.gsfc.nasa.gov/product/wmap/dr5/ilc_map_get.html",
+          "Known exact nine-year ILC product with native pixel query."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://lambda.gsfc.nasa.gov/product/wmap/dr5/ilc_map_get.html",
+          "Public native FITS map at LAMBDA; MCP reads bounded spans without rehosting. Acknowledge LAMBDA and WMAP."
+        ]
+      }
+    }
+  },
+  "simbad": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://cds.unistra.fr/",
+          "No individual credential documented for this named public catalogue path. This does not verify the download or every dataset."
+        ]
+      }
+    }
+  },
+  "ned": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://ned.ipac.caltech.edu/Documents/Guides/Interface/TAP",
+          "No individual credential documented for this named public catalogue path. This does not verify the download or every dataset."
+        ]
+      }
+    }
+  },
+  "esasky": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://www.cosmos.esa.int/web/esdc/esasky-programmatic-access",
+          "No individual credential documented for this named public catalogue path. This does not verify the download or every dataset."
+        ]
+      }
+    }
+  },
+  "data_nasa_gov": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://data.nasa.gov/about",
+          "No individual credential documented for this named public catalogue path. This does not verify the download or every dataset."
+        ]
+      }
+    }
+  },
+  "jpl_horizons": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://ssd-api.jpl.nasa.gov/doc/horizons.html",
+          "No individual credential documented for this named public catalogue path. This does not verify the download or every dataset."
+        ]
+      }
+    }
+  },
+  "heasarc": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://heasarc.gsfc.nasa.gov/docs/vo/",
+          "No individual credential documented for this named public catalogue path. This does not verify the download or every dataset."
+        ]
+      }
+    }
+  },
+  "nasa_osdr": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://www.nasa.gov/osdr-api/",
+          "No individual credential documented for this named public catalogue path. This does not verify the download or every dataset."
+        ]
+      }
+    }
+  },
+  "nasa_ntrs": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://ntrs.nasa.gov/api/openapi/",
+          "No individual credential documented for this named public catalogue path. This does not verify the download or every dataset."
+        ]
+      }
+    }
+  },
+  "arxiv": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://info.arxiv.org/help/api/user-manual.html",
+          "No individual credential documented for this named public catalogue path. This does not verify the download or every dataset."
+        ]
+      }
+    }
+  },
+  "celestrak": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://celestrak.org/NORAD/documentation/gp-data-formats.php",
+          "No individual credential documented for this named public catalogue path. This does not verify the download or every dataset."
+        ]
+      }
+    }
+  }
+}

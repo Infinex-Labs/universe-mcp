@@ -1,0 +1,206 @@
+"""Additional public source adapters with fixed routes and typed query bounds."""
+import csv
+import io
+import re
+import gaia_dr3
+from datetime import date,datetime,timezone
+from typing import Any,Literal
+from urllib.parse import quote
+from defusedxml.common import DefusedXmlException
+from xml.etree.ElementTree import ParseError
+from moon_trek import get_moon_trek_tile
+from gibs_modis import get_gibs_tile
+from ghcn_daily import search_noaa_climate
+from hirise_ard import get_hirise_ard_sample
+from sdss_lite import get_sdss_dr17_optical_spectrum
+from spdf_ace import get_space_plasma_timeseries
+from core import http_json,http_bytes,result,remember,UpstreamError,upstream_result
+
+def _rows(src,rows,**extras):
+    return result("success" if rows else "empty",source=src,results=rows,**extras)
+
+def _save(src,key,**data):
+    r={"source":src,"product_id":str(key),**data}
+    r["record_id"]=remember(src,str(key),r)
+    return r
+
+def _index(limit,offset=0):
+    if not 1<=limit<=20 or not 0<=offset<=300:raise ValueError("Use limit 1–20 and offset 0–300")
+
+def search_nasa_datasets(query:str,limit:int=5,offset:int=0)->dict[str,Any]:
+    """Search NASA's open-data catalogue; review each result's published license."""
+    _index(limit,offset)
+    if not 2<=len(query.strip())<=80 or any(not(c.isalnum() or c in " -_/") for c in query):
+        raise ValueError("Use alphanumeric catalogue keywords")
+    src="data_nasa_gov"
+    try:
+        value=http_json("https://data.nasa.gov/api/3/action/package_search",params={"q":query.strip(),"rows":limit,"start":offset},cap=1_500_000)
+        if not value.get("success"):return result("unexpected_response",source=src,results=[])
+        records=[]
+        for item in value["result"]["results"][:limit]:
+            if not item.get("id"):continue
+            records.append(_save(src,item["id"],title=item.get("title"),license=item.get("license_title"),
+                catalog_open=item.get("isopen"),published_at=item.get("metadata_created"),
+                source_url="https://data.nasa.gov/dataset/"+quote(item.get("name") or item["id"],safe="")))
+        return _rows(src,records,next_offset=offset+limit if len(records)==limit else None)
+    except UpstreamError as e:return upstream_result(e,src)
+
+def get_sdo_observation(when:datetime,channel:Literal["335"]="335")->dict[str,Any]:
+    """Look up an SDO AIA 335 Å image preview observation near a UTC time."""
+    if when.tzinfo is None:raise ValueError("Supply an ISO timestamp with explicit timezone")
+    src="sdo"
+    try:
+        x=http_json("https://api.helioviewer.org/v2/getClosestImage/",params={"date":when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),"sourceId":14})
+        if not x.get("id") or not x.get("date"):return result("unexpected_response",source=src,results=[])
+        row=_save(src,x["id"],observed_at=x["date"],dataset_id="SDO AIA 335",kind="preview_metadata",
+                  wavelength_angstrom=335,source_url="https://helioviewer.org/",observation_id=x["id"])
+        return _rows(src,[row],warnings=["Actual observation may not match the requested time exactly; this route does not deliver a science FITS product."])
+    except UpstreamError as e:return upstream_result(e,src)
+
+def search_vizier(ra_deg:float,dec_deg:float,radius_arcsec:float=10,limit:int=5,
+                  gaia_use:Literal["link_only","noncommercial_research"]="link_only")->dict[str,Any]:
+    """Query the VizieR Gaia DR3 catalogue through the CfA mirror for local noncommercial research or education."""
+    _index(limit)
+    if not 0<=ra_deg<360 or not -90<=dec_deg<=90 or not 0.1<=radius_arcsec<=120:
+        raise ValueError("Use ICRS degrees and a cone of 0.1–120 arcseconds")
+    src="vizier"
+    block=gaia_dr3.gate(src,gaia_use)
+    if block:
+        return block
+    try:
+        cone=float(f"{radius_arcsec:.2f}")
+        b=http_bytes(gaia_dr3.VIZIER,params={"-source":gaia_dr3.VIZIER_TABLE,
+             "-c":f"{ra_deg:.7f} {dec_deg:+.7f}","-c.rs":f"{cone:.2f}","-out.max":limit,
+             "-out":",".join(gaia_dr3.CDS_COLS)},cap=48_000)
+        native=gaia_dr3.parse_vizier(b,limit,ra_deg,dec_deg,cone/3600)
+        rows=[_save(src,x["source_id"],dataset_id=gaia_dr3.VIZIER_TABLE,frame="ICRS",
+                    source_url=gaia_dr3.VIZIER_GUIDE,provider_route="public_subset",
+                    catalogue_mirror="VizieR CfA",**gaia_dr3.provenance(),**x) for x in native]
+        return _rows(src,rows,warnings=[gaia_dr3.ASTROMETRY_NOTE,
+                                        "VizieR may round published numbers relative to ESA TAP."])
+    except UpstreamError as e:return upstream_result(e,src)
+    except (ValueError,DefusedXmlException,ParseError):return result("unexpected_response",source=src,results=[])
+
+def get_eumetsat_collection(collection_id:str="EO:EUM:DAT:0959")->dict[str,Any]:
+    """Get public EUMETSAT collection metadata, not authenticated product downloads."""
+    from eumetsat_products import COLL, BROWSE, string
+    if not COLL.fullmatch(collection_id):raise ValueError("Invalid EUMETSAT collection ID")
+    src="eumetsat"
+    url=BROWSE+quote(collection_id,safe="")
+    try:
+        x=http_json(url,params={"format":"json"})
+        c=x.get("collection") if isinstance(x,dict) else None
+        props=c.get("properties") if isinstance(c,dict) and c.get("id")==collection_id else None
+        if not isinstance(props,dict) or props.get("identifier")!=collection_id:
+            return result("unexpected_response",source=src,results=[])
+        r=_save(src,collection_id,title=string(props.get("title"),300) or collection_id,
+                dataset_id=collection_id,source_url=url+"?format=json",product_kind="collection_metadata",
+                download_access="EUMETSAT OAuth for applicable downloads")
+        return _rows(src,[r])
+    except UpstreamError as e:return upstream_result(e,src)
+
+def get_nasa_image(query:str,limit:int=5)->dict[str,Any]:
+    """Discover NASA Image and Video Library records with provenance, not a reuse grant."""
+    _index(limit)
+    if not 2<=len(query.strip())<=80 or any(ord(c)<32 for c in query):raise ValueError("Invalid image query")
+    src="nasa_open_apis"
+    try:
+        x=http_json("https://images-api.nasa.gov/search",params={"q":query,"media_type":"image","page_size":limit},cap=500_000)
+        rows=[]
+        for item in x.get("collection",{}).get("items",[])[:limit]:
+            d=(item.get("data") or [{}])[0]
+            rid=d.get("nasa_id")
+            if isinstance(rid,str) and re.fullmatch("[a-zA-Z0-9_.-]{1,80}",rid):
+                rows.append(_save(src,rid,title=d.get("title"),published_at=d.get("date_created"),
+                             publisher=d.get("center"),description=str(d.get("description",""))[:800],
+                             source_url=f"https://images.nasa.gov/details/{quote(rid,safe='')}"))
+        return _rows(src,rows,warnings=["Metadata only. Individual image credits and reuse restrictions remain applicable."])
+    except UpstreamError as e:return upstream_result(e,src)
+
+def get_cmb_map_reference(provider:Literal["nasa_lambda","esa_planck"]="nasa_lambda",
+                          verify_header:bool=False)->dict[str,Any]:
+    """Return an official CMB data reference and optionally check a published WMAP FITS header."""
+    if provider=="esa_planck":
+        return result("provider_portal_required",source=provider,source_url="https://pla.esac.esa.int/pla/",
+              warnings=["Official Planck archive link. The product basket or a supported machine route must be verified separately."],results=[])
+    url="https://lambda.gsfc.nasa.gov/data/map/dr5/skymaps/9yr/smoothed/wmap_band_smth_iqumap_r9_9yr_K_v5.fits"
+    try:
+        okay=None
+        if verify_header:
+            from core import public_byte_range
+            header,_=public_byte_range(url,0,2880)
+            okay=header.startswith(b"SIMPLE  =")
+            if not okay:return result("unexpected_response",source=provider,results=[])
+        return _rows(provider,[_save(provider,"wmap-9yr-pol-smoothed-k",source_url="https://lambda.gsfc.nasa.gov/",
+                      title="WMAP nine-year smoothed K-band I/Q/U sky map",
+                      product_kind="science_map_reference",fits_header_verified=okay,assets={"map":{"href":url}})],
+                      warnings=["FITS header is not complete sky-map verification. Map format and scientific units must be read before analysis."])
+    except UpstreamError as e:return upstream_result(e,provider)
+
+def search_eso_public_observations(ra_deg:float,dec_deg:float,radius_deg:float=.05,limit:int=5)->dict[str,Any]:
+    """Search bounded ESO ObsCore metadata and surface only rows explicitly marked public."""
+    _index(limit)
+    if not 0<=ra_deg<360 or not -90<=dec_deg<=90 or not .001<=radius_deg<=.5:raise ValueError("Use a valid ICRS cone")
+    src="eso"
+    q=(f"SELECT TOP {limit} obs_publisher_did,instrument_name,s_ra,s_dec,dataproduct_type,data_rights,em_min,em_max "
+       f"FROM ivoa.ObsCore WHERE INTERSECTS(CIRCLE('ICRS',{ra_deg:.7f},{dec_deg:.7f},{radius_deg:.7f}),s_region)=1")
+    try:
+        raw=http_bytes("https://archive.eso.org/tap_obs/sync",params={"REQUEST":"doQuery","LANG":"ADQL","FORMAT":"csv","QUERY":q},
+                       headers={"Accept":"text/csv"},cap=450_000)
+        reader=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+        if "obs_publisher_did" not in (reader.fieldnames or []):return result("unexpected_response",source=src,results=[])
+        rows=[_save(src,x["obs_publisher_did"],title=x.get("instrument_name"),native=x,spectral_axis_unit="m",
+                    frame="ICRS",source_url="https://archive.eso.org/scienceportal/")
+              for x in reader if (x.get("data_rights") or "").casefold()=="public" and x.get("obs_publisher_did")]
+        return _rows(src,rows[:limit],warnings=["Search results are filtered to explicitly public rows. This is not a proprietary download adapter."])
+    except UpstreamError as e:return upstream_result(e,src)
+
+def get_archive_access(source:Literal["usgs_earthexplorer","isro_bhoonidhi","jaxa_gportal","esasky"],
+                        operation:Literal["search","download"]="search")->dict[str,Any]:
+    """Describe provider access explicitly when an authorized data path is not yet configured."""
+    from auth_rules import provider_access
+    if source=="esasky":
+        return result("source_verification_pending",source=source,
+                      source_url="https://www.cosmos.esa.int/web/esdc/esasky-programmatic-access",
+                      warnings=["Public ESASky is in scope. A representative observation query from the current environment remains unverified."])
+    d=provider_access(source,operation)
+    state=d.pop("status")
+    if state=="no_user_credential_required" and d.get("adapter_state")!="implemented_public":state="source_verification_pending"
+    return result(state,**d)
+
+def search_sdss_spectra(specobjid:str="",limit:int=3,release:Literal["dr17","dr20"]="dr20")->dict[str,Any]:
+    """Read DR20 spectra metadata or the exact DR17 SpecObjAll release row. This does not itself download the FITS."""
+    if release not in ("dr17","dr20") or release=="dr17" and not specobjid:
+        raise ValueError("Use DR20 for discovery or pass an exact spectrum ID for DR17.")
+    _index(limit)
+    if specobjid and not re.fullmatch("[0-9]{1,20}",specobjid):raise ValueError("Use SDSS's numeric spectrum ID")
+    src="sdss"
+    q=f"select top {limit} "+("specobjid,plate,mjd,fiberid,run2d from SpecObjAll" if release=="dr17" else "specobjid from SpecObj")
+    if specobjid:q+=f" where specobjid={int(specobjid)}"
+    try:
+        body=http_json(f"https://skyserver.sdss.org/{release}/SkyServerWS/SearchTools/SqlSearch",
+                       params={"cmd":q,"format":"json"},cap=600_000)
+        tables=body if isinstance(body,list) else []
+        values=tables[0].get("Rows",[]) if tables else []
+        rows=[]
+        for x in values[:limit]:
+            rid=str(x.get("specobjid") or "")
+            if not re.fullmatch("[0-9]{1,20}",rid) or specobjid and int(rid)!=int(specobjid):continue
+            profile={}
+            if release=="dr17":
+                plate,mjd,fiber=(x.get(k) for k in ("plate","mjd","fiberid"))
+                if (str(x.get("run2d")).strip()=="26" and all(type(k) is int for k in (plate,mjd,fiber)) and
+                        1<=plate<=9999 and 50000<=mjd<=60000 and 1<=fiber<=640):
+                    profile={"legacy_dr17_coadd_args":{"plate":plate,"mjd":mjd,"fiber":fiber}}
+            row_id=rid if release=="dr20" else f"DR17/{rid}"
+            rows.append(_save(src,row_id,dataset_id=f"SDSS {release.upper()} "+("SpecObjAll" if release=="dr17" else "SpecObj"),
+                        source_url=f"https://skyserver.sdss.org/{release}/en/tools/explore/Summary.aspx?sid="+rid,
+                        title="SDSS spectrum "+rid,specobjid=rid,**profile))
+        return _rows(src,rows,warnings=["Catalogue record only. Science spectrum files are not retrieved by this operation."])
+    except UpstreamError as e:return upstream_result(e,src)
+
+def register(mcp):
+    for f in (search_nasa_datasets,search_noaa_climate,get_gibs_tile,get_sdo_observation,
+              get_space_plasma_timeseries,search_vizier,get_eumetsat_collection,get_nasa_image,
+              get_moon_trek_tile,get_cmb_map_reference,search_eso_public_observations,get_archive_access,search_sdss_spectra,get_sdss_dr17_optical_spectrum,get_hirise_ard_sample):
+        mcp.tool(structured_output=True)(f)

@@ -1,0 +1,47 @@
+id	domain	access	docs	probe_type	url	expect
+earthdata_cmr	earth	mixed	https://cmr.earthdata.nasa.gov/search/site/docs/search/api.html	json	https://cmr.earthdata.nasa.gov/search/collections.json?page_size=1	feed.entry.0.id
+nasa_gibs	earth	public	https://nasa-gibs.github.io/gibs-api-docs/access-basics/	xml	https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/wmts.cgi?SERVICE=WMTS&REQUEST=GetCapabilities&VERSION=1.0.0	Capabilities/Contents
+copernicus	earth	mixed	https://documentation.dataspace.copernicus.eu/APIs/STAC.html	json	https://stac.dataspace.copernicus.eu/v1/collections/sentinel-2-l2a	id=sentinel-2-l2a
+usgs_earthexplorer	earth	account	https://m2m.cr.usgs.gov/			
+earth_search	earth	public_subset	https://registry.opendata.aws/sentinel-2-l2a-cogs/	json	https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a	id=sentinel-2-c1-l2a
+planetary_computer	earth	mixed	https://planetarycomputer.microsoft.com/docs/quickstarts/reading-stac/	json	https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a	id=sentinel-2-l2a
+nasa_firms	earth	key	https://firms.modaps.eosdis.nasa.gov/api/			
+noaa_ncei	earth	mixed	https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation	json	https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00094728&startDate=2024-01-01&endDate=2024-01-01&format=json	0.STATION=USW00094728
+asf	earth	mixed	https://docs.asf.alaska.edu/api/basics/	json	https://api.daac.asf.alaska.edu/services/search/param?platform=Sentinel-1&maxResults=1&output=geojson	features.0.properties.sceneName
+isro_bhoonidhi	earth	account	https://bhoonidhi.nrsc.gov.in/bhoonidhi-api/index.html			
+jaxa_gportal	earth	mixed	https://eolp.jaxa.jp/webapi/references/csw.html	xml	https://gpwos1.jaxa.jp/examind/api/WS/csw/preview/opensearch?service=CSW&version=3.0.0&q=sst	GetRecordsResponse/SearchResults
+eumetsat	earth	mixed	https://user.eumetsat.int/resources/user-guides/data-store-detailed-guide	json	https://api.eumetsat.int/data/browse/1.0.0/collections?format=json	links.0
+mast	astronomy	mixed	https://mast.stsci.edu/api/v0/_services.html	jsonpost	https://mast.stsci.edu/api/v0/invoke	data.0.obsid
+simbad	astronomy	public	https://cds.unistra.fr/	csv	https://simbad.idia.ac.za/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+TOP+1+main_id+FROM+ident+JOIN+basic+ON+oidref%3Doid+WHERE+id%3D%27M+31%27	main_id
+vizier	astronomy	public	https://vizier.unistra.fr/vizier/vizHelp/	xml	https://vizier.cfa.harvard.edu/viz-bin/votable?-source=I%2F355%2Fgaiadr3&-c=279.2347+%2B38.7837&-c.rs=5&-out.max=1	VOTABLE/RESOURCE
+ned	astronomy	public	https://ned.ipac.caltech.edu/Documents/Guides/Interface/TAP	csv	https://ned.ipac.caltech.edu/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+TOP+1+prefname+FROM+NEDTAP.objdir	prefname
+irsa	astronomy	mixed	https://irsa.ipac.caltech.edu/docs/program_interface/	csv	https://irsa.ipac.caltech.edu/TAP/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+TOP+1+ra%2Cdec+FROM+fp_psc	ra
+gaia	astronomy	mixed	https://gea.esac.esa.int/archive/	csv	https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+TOP+1+source_id%2Cra%2Cdec+FROM+gaiadr3.gaia_source	source_id
+esasky	astronomy	public	https://www.cosmos.esa.int/web/esdc/esasky-programmatic-access	csv	https://sky.esa.int/esasky-tap/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+TOP+1+table_name+FROM+TAP_SCHEMA.tables	table_name
+nasa_open_apis	space_science	mixed	https://api.nasa.gov/	json	https://science.nasa.gov/wp-json/wp/v2/apod-basic/?per_page=1	0.post_id
+data_nasa_gov	space_science	public	https://data.nasa.gov/about	json	https://data.nasa.gov/api/3/action/package_search?q=cosmic%20dust&rows=1	result.results.0.id
+nasa_pds	planetary	public	https://pds.nasa.gov/datasearch/pds4-search/	json	https://pds.mcp.nasa.gov/api/search/1/products/urn:nasa:pds:insight_rad:data_raw:hp3_rad_raw_00004_20181130_085325	type=Product_Observational
+usgs_astrogeology	planetary	public	https://www.usgs.gov/centers/astrogeology-science-center/welcome-usgs-astrogeology-science-center-analysis-ready-data	json	https://stac.astrogeology.usgs.gov/api/search?limit=1	features.0.id
+moon_trek	planetary	public	https://trek.nasa.gov/tiles/apidoc/trekAPI.html	xml	https://trek.nasa.gov/tiles/Moon/EQ/LRO_WAC_Mosaic_Global_303ppd_v02/1.0.0/WMTSCapabilities.xml	Capabilities/Contents
+nasa_exoplanet_archive	astronomy	public	https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html	csv	https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select%20top%201%20pl_name%20from%20pscomppars%20order%20by%20pl_name&format=csv	pl_name
+jpl_horizons	planetary	public	https://ssd-api.jpl.nasa.gov/doc/horizons.html	json	https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=499&MAKE_EPHEM=NO&OBJ_DATA=YES	signature.source
+heasarc	astronomy	public	https://heasarc.gsfc.nasa.gov/docs/vo/	xml	https://heasarc.gsfc.nasa.gov/xamin/vo/tap/capabilities	capabilities
+sdss	astronomy	public	https://www.sdss.org/dr20/data_access/	json	https://skyserver.sdss.org/dr20/SkyServerWS/SearchTools/SqlSearch?cmd=select+top+1+specobjid+from+SpecObj&format=json	0.Rows.0.specobjid
+eso	astronomy	mixed	https://archive.eso.org/cms/eso-data/programmatic-access.html	xml	https://archive.eso.org/tap_obs/capabilities	capabilities
+alma	astronomy	mixed	https://almascience.nrao.edu/aq/	csv	https://almascience.nrao.edu/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+TOP+1+proposal_id%2C+data_rights+FROM+ivoa.obscore+WHERE+data_rights%3D%27Public%27	proposal_id
+nasa_lambda	astronomy	public	https://lambda.gsfc.nasa.gov/product/aws/	fits	https://lambda.gsfc.nasa.gov/data/map/dr5/skymaps/9yr/smoothed/wmap_band_smth_iqumap_r9_9yr_K_v5.fits	SIMPLE  =
+esa_planck	astronomy	public	https://pla.esac.esa.int/pla/			
+noaa_swpc	heliophysics	public	https://www.swpc.noaa.gov/products-and-data	json	https://services.swpc.noaa.gov/json/planetary_k_index_1m.json	0.kp_index
+nasa_donki	heliophysics	public	https://ccmc.gsfc.nasa.gov/news/major-updates/	json	https://ccmc.gsfc.nasa.gov/DONKI-API/get/FLR?startDate=2024-05-10&endDate=2024-05-10	0.flrID
+sdo	heliophysics	mixed	https://sdo.gsfc.nasa.gov/data/dataaccess.php	json	https://api.helioviewer.org/v2/getClosestImage/?date=2014-01-01T23:59:59Z&sourceId=14	id
+spdf	heliophysics	public	https://cdaweb.gsfc.nasa.gov/WebServices/	json	https://cdaweb.gsfc.nasa.gov/hapi/data?id=AC_H0_MFI&parameters=Magnitude&time.min=2009-06-01T00:00:00Z&time.max=2009-06-01T00:05:00Z&format=json	data.0.0
+gwosc	astronomy	public	https://gwosc.org/api/	json	https://gwosc.org/api/v2/events/GW150914	name=GW150914
+icecube	astronomy	public_subset	https://icecube.wisc.edu/science/data-releases/	json	https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/MMIIZA	data.latestVersion.datasetPersistentId
+breakthrough_listen	astronomy	public_subset	https://breakthroughinitiatives.org/opendatasearch	fits	https://seti.berkeley.edu/assets/files/ucb-amp194.fits	SIMPLE  =
+nasa_osdr	space_biology	public_subset	https://www.nasa.gov/osdr-api/	json	https://osdr.nasa.gov/geode-py/ws/api/mission/SpaceX-8	identifier
+nasa_ntrs	literature	public_subset	https://ntrs.nasa.gov/api/openapi/	json	https://ntrs.nasa.gov/api/citations/search?q=Apollo&page.size=1	results.0.id
+arxiv	literature	public	https://info.arxiv.org/help/api/user-manual.html	xml	https://export.arxiv.org/api/query?id_list=astro-ph/9805201&max_results=1	feed/entry
+nasa_ads	literature	key	https://ui.adsabs.harvard.edu/help/api/			
+celestrak	spaceflight	public_subset	https://celestrak.org/NORAD/documentation/gp-data-formats.php	csv	https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=CSV	NORAD_CAT_ID
+space_track	spaceflight	account	https://www.space-track.org/documentation			
+launch_library	spaceflight	mixed	https://ll.thespacedevs.com/docs	json	https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=1	results.0.id

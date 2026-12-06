@@ -1,0 +1,108 @@
+import unittest
+from datetime import date
+from unittest.mock import patch
+
+from space_tools import (
+    get_ephemeris, get_planetary_data, get_solar_activity, get_space_weather, register,
+    search_asteroids, search_launches, search_missions, search_technical_reports,
+)
+
+DAY = date(2024, 5, 10)
+
+
+class SpaceToolsTests(unittest.TestCase):
+    def setUp(self):
+        p = patch("space_tools.remember", side_effect=lambda source, native_id, record: f"{source}:{native_id}")
+        self.addCleanup(p.stop)
+        p.start()
+        p = patch("space_tools.http_json")
+        self.addCleanup(p.stop)
+        self.upstream = p.start()
+
+    def test_registration(self):
+        names = []
+        class Fake:
+            def tool(self, *, structured_output):
+                return lambda fn: names.append(fn.__name__)
+        register(Fake())
+        self.assertEqual(set(names), {"get_planetary_data", "get_solar_activity", "get_space_weather",
+                                      "search_asteroids", "get_ephemeris", "search_missions",
+                                      "search_launches", "search_technical_reports"})
+
+    def test_planetary_never_substitutes_body(self):
+        self.upstream.return_value = {"features": [
+            {"id":"m1", "collection":"mars", "properties":{"ssys:targets":["Mars"]}},
+            {"id":"v1", "collection":"venus", "properties":{"ssys:targets":["Venus"]}},
+        ]}
+        rows = get_planetary_data("mars")["results"]
+        self.assertEqual([r["product_id"] for r in rows], ["m1"])
+        self.assertEqual(rows[0]["record_id"], "usgs_astrogeology:m1")
+
+    def test_pds_rejects_arbitrary_identifier(self):
+        with self.assertRaises(ValueError):
+            get_planetary_data(product_id="https://other.invalid")
+        self.upstream.assert_not_called()
+
+    def test_pds_record(self):
+        self.upstream.return_value = {"id":"urn:nasa:pds:example::1", "type":"Product_Observational", "targets":[{"id":"mars"}]}
+        self.assertEqual(get_planetary_data(product_id="urn:nasa:pds:example")["results"][0]["source"], "nasa_pds")
+
+    def test_donki_and_date_bounds(self):
+        self.upstream.return_value = [{"flrID":"a", "beginTime":"2024-05-10T02:00Z", "classType":"M1.3"},
+                                      {"flrID":"b"}]
+        r = get_solar_activity(DAY, DAY, limit=1)
+        self.assertEqual(r["status"], "partial")
+        self.assertEqual(r["results"][0]["product_id"], "a")
+        with self.assertRaises(ValueError):
+            get_solar_activity(date(2024, 1, 1), DAY)
+
+    def test_noaa_observation_status(self):
+        self.upstream.return_value = [{"time_tag":"2024-05-10T00:00:00", "kp":3, "observed":"observed"},
+                                      {"time_tag":"2024-05-10T03:00:00", "kp":4, "observed":"predicted"}]
+        row = get_space_weather("predicted")["results"][0]
+        self.assertIsNone(row["observed_at"])
+        self.assertEqual(row["observation_type"], "predicted")
+
+    def test_jpl_date_table(self):
+        self.upstream.return_value = {"result":"""
+Date__(UT)__HR:MN, , , R.A._(a-app), DEC_(a-app),
+$$SOE
+2024-May-10 00:00, , , 7.09591, 1.70224,
+2024-May-11 00:00, , , 7.2, 1.8,
+$$EOE
+"""}
+        r = get_ephemeris("Mars", DAY, DAY)
+        self.assertEqual(r["results"], [{"valid_at":"2024-May-10 00:00", "ra_deg":7.09591, "dec_deg":1.70224}])
+        self.assertEqual(self.upstream.call_args.kwargs["params"]["CENTER"], "'500@399'")
+        with self.assertRaises(ValueError):
+            get_ephemeris("ISS", DAY, DAY)
+
+    def test_asteroid_designation(self):
+        self.upstream.return_value = {"object":{"kind":"an","des":"1","fullname":"Ceres","neo":False},
+                                      "orbit":{"elements":[{"name":"e","value":"0.08","sigma":"1e-6"}]}}
+        r = search_asteroids("Ceres")
+        self.assertEqual(r["results"][0]["orbit_elements"][0]["uncertainty"], "1e-6")
+        self.assertEqual(search_asteroids("Ceres", near_earth_only=True)["status"], "empty")
+
+    def test_launch_filter_and_pagination(self):
+        self.upstream.return_value = {"results":[{"id":"a","name":"NROL-9"},
+                                                   {"id":"b","name":"Apollo","mission":{"type":"Human Exploration","description":"civilian mission"}}],
+                                      "next":"https://do-not-follow.example"}
+        r = search_launches(limit=2)
+        self.assertEqual([x["product_id"] for x in r["results"]], ["b"])
+        self.assertEqual(r["next_cursor"], 2)
+        self.assertNotIn("description", r["results"][0])
+        self.assertNotIn("offset", self.upstream.call_args.kwargs["params"])
+
+    def test_reports_public_metadata_only(self):
+        self.upstream.return_value = {"results":[
+            {"id":123,"title":"Rocket nozzle modelling","abstract":"Guidance for a missile system"},
+            {"id":321,"title":"Heat shield materials","abstract":"Civilian work","downloads":[{"url":"opaque"}]},
+        ], "stats":{"total":2}}
+        r = search_technical_reports("thermal materials")
+        self.assertEqual([x["product_id"] for x in r["results"]], ["321"])
+        self.assertNotIn("downloads", r["results"][0])
+
+
+if __name__ == "__main__":
+    unittest.main()

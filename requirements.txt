@@ -1,0 +1,15 @@
+mcp==1.29.0
+numpy==2.3.5
+scipy==1.17.0
+astropy==7.2.4
+rasterio==1.5.2
+pyproj==3.8.0
+sgp4==2.27
+defusedxml==0.7.1
+h5py==3.16.0
+matplotlib==3.10.8
+Pillow==13.0.0
+httpx==0.28.1
+PyJWT==2.15.1
+cryptography==51.0.1
+uvicorn==0.55.0
