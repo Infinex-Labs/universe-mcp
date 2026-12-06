@@ -219,8 +219,9 @@
   },
   "nasa_donki": {
     "tool": "get_solar_activity",
-    "coverage": "Direct NASA CCMC public event routes",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "Anonymous NASA CCMC historical FLR catalogue with versioned provenance. Native event matched to official version page. Other event types, instrument downloads and operational uses not verified.",
+    "stage": "verified_public_subset",
+    "fixture": "docs/donki-flare-verification.md"
   },
   "sdo": {
     "tool": "get_sdo_observation",

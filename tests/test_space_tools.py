@@ -56,6 +56,29 @@ class SpaceToolsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             get_solar_activity(date(2024, 1, 1), DAY)
 
+    def test_donki_flare_version_and_catalogue_context(self):
+        self.upstream.return_value = [{
+            "flrID": "fixture", "link": "https://ccmc.gsfc.nasa.gov/DONKI/view/FLR/123/-1",
+            "versionId": 2, "catalog": "M2M_CATALOG", "activeRegionNum": 13842,
+            "note": "upstream text not copied"
+        }]
+        r = get_solar_activity(DAY, DAY)
+        row, = r["results"]
+        self.assertEqual(row["source_url"], "https://ccmc.gsfc.nasa.gov/DONKI/events/123/2/")
+        self.assertEqual(row["native_version"], 2)
+        self.assertEqual(row["event_status"], "historical_research_catalogue")
+        self.assertIn("not an operational alert", r["warnings"][0])
+        self.assertNotIn("note", row)
+        self.upstream.return_value[0]["link"] = "https://ccmc.gsfc.nasa.gov.evil.invalid/DONKI/view/FLR/123/-1"
+        row, = get_solar_activity(DAY, DAY)["results"]
+        self.assertTrue(row["source_url"].startswith("https://ccmc.gsfc.nasa.gov/DONKI-API/get/FLR?"))
+        self.assertNotIn("native_version", row)
+
+    def test_donki_bad_identifiers_are_not_empty_results(self):
+        for body in ([None], [{"flrID": 23}], [{"flrID": ""}]):
+            self.upstream.return_value = body
+            self.assertEqual(get_solar_activity(DAY, DAY)["status"], "error")
+
     def test_noaa_observation_status(self):
         self.upstream.return_value = [{"time_tag":"2024-05-10T00:00:00", "kp":3, "observed":"observed"},
                                       {"time_tag":"2024-05-10T03:00:00", "kp":4, "observed":"predicted"}]
