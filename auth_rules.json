@@ -579,8 +579,14 @@
         "search": [
           "none",
           null,
-          "https://api.helioviewer.org/docs/v2/api/index.html",
-          "No individual key for the listed public route. Data and reuse terms still apply."
+          "https://api.helioviewer.org/docs/v2/api/api_groups/jpeg2000.html",
+          "Public time-bounded SDO AIA 335 browse catalogue with exact stored image header."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://api.helioviewer.org/docs/v2/api/api_groups/jpeg2000.html",
+          "Named original Helioviewer browse JP2, not calibrated FITS. Credit NASA/SDO and follow the SDO browse-use conditions."
         ]
       },
       "jsoc_science_export": {

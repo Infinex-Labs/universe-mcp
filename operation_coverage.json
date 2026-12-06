@@ -224,7 +224,7 @@
   },
   "sdo": {
     "tool": "get_sdo_observation",
-    "coverage": "Helioviewer preview observation metadata; not JSOC FITS",
+    "coverage": "AIA 335 verified time-bounded Helioviewer browse JP2 and exact FITS-derived header. No JSOC calibrated FITS.",
     "stage": "implemented_or_link_out_subset"
   },
   "spdf": {

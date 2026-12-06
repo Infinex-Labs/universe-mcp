@@ -215,6 +215,16 @@ dust temperatures. Use ALMA acknowledgement ADS/JAO.ALMA#2016.1.00484.L
 and cite the [DSHARP papers](https://almascience.eso.org/almadata/lp/DSHARP/).
 The original calibrated FITS remains at ALMA; no raw data is rehosted.
 
+## Solar Dynamics Observatory browse imagery
+
+`get_sdo_observation` finds a time-bounded Helioviewer AIA 335 Å browse frame.
+It reports the precise UTC exposure, the offset from your requested time, and
+an exact source header. Use `verify_browse=true` to confirm the stored JP2
+decodes and its embedded metadata agree. The browser image is not calibrated
+FITS, and its pixels are not a measurement of solar flux. Apply the
+[NASA SDO rules for browse-use and attribution](https://sdo.gsfc.nasa.gov/data/rules.php),
+particularly the requirement for PI consent before scientific analysis or publication.
+
 ## Developer checks
 
 ```sh
