@@ -44,6 +44,7 @@ def provider_access(source: str, operation: Operation, route: str | None = None)
         ("earthdata_cmr","lpcloud_mod13q1_v061","search"),
         ("alma","dsharp_as209_continuum","search"), ("alma","dsharp_as209_continuum","download"),
         ("jpl_horizons","public_subset","search"),
+        ("eso","public","search"), ("eso","harps_phase3_hd10700","search"), ("eso","harps_phase3_hd10700","download"),
         ("data_nasa_gov","public_subset","search"), ("heasarc","public_subset","search"),
         ("heasarc","rassbsc","search"), ("heasarc","rassbsc","download"),
         ("nasa_open_apis","image_library_as11","search"), ("nasa_open_apis","image_library_as11","download"),

@@ -28,7 +28,7 @@ HOSTS=frozenset({urlsplit(r["url"]).hostname for r in read_registry() if r["url"
  "api.crossref.org","api.datacite.org","images-api.nasa.gov","images-assets.nasa.gov","api.helioviewer.org","data.nasa.gov","export.arxiv.org","gwosc.org","www.gw-openscience.org","dataverse.harvard.edu",
  "opendata.auger.org","osdr.nasa.gov","e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com",
  "e84-earth-search-sentinel-data.s3.amazonaws.com","s3.us-west-2.amazonaws.com","trek.nasa.gov",
- "lambda.gsfc.nasa.gov","archive.eso.org","cdaweb.gsfc.nasa.gov",
+ "lambda.gsfc.nasa.gov","archive.eso.org","dataportal.eso.org","cdaweb.gsfc.nasa.gov",
  "celestrak.org","gcn.nasa.gov","api.eumetsat.int","bhoonidhi-api.nrsc.gov.in","m2m.cr.usgs.gov","landsatlook.usgs.gov",
  "www.ncei.noaa.gov","data.sdss.org","api.nasa.gov","sky.esa.int","gea.esac.esa.int","irsa.ipac.caltech.edu","ps1images.stsci.edu"
 })

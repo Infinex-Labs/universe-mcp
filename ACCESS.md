@@ -32,7 +32,7 @@ Every one of the 46 source targets in the PRD is in registry.tsv. “Response ve
 | Horizons | [JPL fair-use rules](https://ssd-api.jpl.nasa.gov/doc/) require serial requests. [Historical Mars fixture](docs/jpl-horizons-verification.md) verified for geocentric apparent coordinates only. |
 | HEASARC | Chandra and XMM VO cone rows and the [ROSAT Bright Source catalogue](docs/heasarc-rosat-bsc-verification.md) verified. Mission raw files and rights remain separate. |
 | SDSS | SkyServer/SAS; pin DR release and test catalogue/spectra separately. |
-| ESO | TAP and Datalink/SODA; embargoed products need eligible credentials. |
+| ESO | [Released HARPS Phase 3 spectrum](docs/eso-harps-verification.md) and public ESO catalogue verified; embargoed products remain separate. |
 | ALMA | Public observation metadata only on TAP. Separately published DSHARP AS 209 native profile and bounded continuum FITS pixels [from the official release](https://almascience.eso.org/almadata/lp/DSHARP/); include the [ALMA project acknowledgement](https://almascience.eso.org/alma-data/publication-acknowledgement). No proprietary or raw visibility relay. |
 | NASA LAMBDA | Public WMAP DR5 nine-year ILC FITS subset, returning native Galactic HEALPix temperatures and attribution. Other WMAP references are header-only; no general full-map download. |
 | ESA Planck | Direct PLA remains link-out. The separate IRSA mirror path read original PR3 LFI/HFI instrument model FITS; not Planck sky maps or direct PLA automation. |
