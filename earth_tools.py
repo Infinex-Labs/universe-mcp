@@ -39,6 +39,8 @@ COLLECTIONS = {
 CLOUD_COLLECTIONS = {"sentinel-2-c1-l2a", "sentinel-2-l2a", "landsat-c2-l2", "landsat-c2l2-sr", "landsat-c2l2-st"}
 CMR = "https://cmr.earthdata.nasa.gov/search/granules.umm_json"
 ASF = "https://api.daac.asf.alaska.edu/services/search/param"
+ASF_LOGIN_GUIDE = "https://docs.asf.alaska.edu/asf_search/downloading/"
+ASF_GRD_HD_SCENE = re.compile(r"S1A_IW_GRDH_1S[A-Z]{2}_[0-9]{8}T[0-9]{6}_[0-9]{8}T[0-9]{6}_[0-9]{6}_[0-9A-F]{6}_[0-9A-F]{4}")
 SAFETY = {
     "earth_search": ("public_subset", "See the upstream collection licence. An asset may use requester-pays or require credentials."),
     "copernicus": ("metadata_public_download_may_require_account", "Product downloads can require a Copernicus account and OAuth token; verify collection licence."),
@@ -191,6 +193,20 @@ def _asf_record(item: dict[str, Any]) -> dict[str, Any]:
                                  "output": "geojson"})
     download = _url(props.get("url"), {"asf.alaska.edu", "datapool.asf.alaska.edu",
                                      "uavsar.asf.alaska.edu", "nisar.asf.alaska.edu"})
+    scope = {}
+    if props.get("platform") == "Sentinel-1A" and props.get("processingLevel") == "GRD_HD":
+        expected = f"https://datapool.asf.alaska.edu/GRD_HD/SA/{scene}.zip"
+        if not ASF_GRD_HD_SCENE.fullmatch(scene) or native_id != scene + "-GRD_HD" or download != expected:
+            download = None
+        else:
+            scope = {"download_policy_scope": "ASF Sentinel-1A IW GRD_HD product ZIP",
+                     "download_guide": ASF_LOGIN_GUIDE, "rights_reference": S2_DATA_NOTICE,
+                     "distributor": "Alaska Satellite Facility DAAC"}
+            acquired = props.get("startTime")
+            stamp = scene.split("_")[4]
+            same_timestamp = f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}T{stamp[9:11]}:{stamp[11:13]}:{stamp[13:15]}Z"
+            if acquired == same_timestamp and 2014 <= int(stamp[:4]) <= 2099:
+                scope["attribution"] = f"Copernicus Sentinel data {acquired[:4]}"
     assets = [{"asset_id": "product", "url": download, "access": "earthdata_login"}] if download else []
     return {"source": "asf", "dataset_id": props.get("platform"), "product_id": native_id, "scene_id": scene,
             "source_url": url, "citation": url, "observed_at": props.get("startTime"),
@@ -198,7 +214,7 @@ def _asf_record(item: dict[str, Any]) -> dict[str, Any]:
             "instrument": props.get("sensor"), "product_level": props.get("processingLevel"),
             "polarization": props.get("polarization"), "orbit_direction": props.get("flightDirection"),
             "asset_ids": [x["asset_id"] for x in assets], "assets": assets, "access": SAFETY["asf"][0],
-            "access_note": SAFETY["asf"][1]}
+            "access_note": SAFETY["asf"][1], **scope}
 
 def _search_one(source, collection, bounds, interval, cloud, limit):
     if source in BASES:
