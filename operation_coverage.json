@@ -90,7 +90,7 @@
   },
   "simbad": {
     "tool": "search_astronomical_objects",
-    "coverage": "Object lookup with explicit mirror fallback",
+    "coverage": "Bounded native object identifiers, ICRS coordinates and references, with explicit mirror fallback and cited database terms. M1 and M31 matched across official mirrors.",
     "stage": "implemented_or_link_out_subset"
   },
   "vizier": {

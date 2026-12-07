@@ -12,6 +12,7 @@ from urllib.parse import quote
 from defusedxml.ElementTree import fromstring
 from core import http_json,http_bytes,result,remember,lookup,UpstreamError,upstream_result
 from auth_rules import provider_access
+from simbad_provenance import SIMBAD_GUIDANCE, provenance as simbad_provenance
 
 _ARXIV="https://export.arxiv.org/api/query"
 _ARXIV_ID = re.compile(r"(?:[0-9]{4}\.[0-9]{4,5}|[a-z][a-z.\-]{0,30}/[0-9]{7})(?:v[1-9][0-9]{0,3})?", re.ASCII)
@@ -34,7 +35,7 @@ _TAP={
  "heasarc_xmm":{"source":"heasarc","endpoint":"https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync",
                 "table":"xmmmaster","cols":"obsid,name,ra,dec","ra":"ra","dec":"dec"},
  "simbad":{"source":"simbad","endpoint":"https://simbad.idia.ac.za/simbad/sim-tap/sync",
-           "table":"basic","cols":"main_id,ra,dec,otype","ra":"ra","dec":"dec"}
+           "table":"basic","cols":"main_id,ra,dec,otype,coo_bibcode","ra":"ra","dec":"dec"}
 }
 
 def _record(source,rid,**x):
@@ -244,8 +245,11 @@ def query_scientific_catalogue(catalogue:Literal["gaia_dr3","2mass","heasarc_cha
                 return result("unexpected_response",source=source,results=[])
             native = list(reader)[:limit]
         rows=[_record(source,f"{catalogue}/{row[key]}" if vo else row[key],dataset_id=catalogue,frame="ICRS",native=row,
-              source_url=backend["endpoint"].removesuffix("/sync")) for row in native if row.get(key)]
-        return _rows(source,rows,adql=sql,frame="ICRS")
+              source_url=backend["endpoint"].removesuffix("/sync"),
+              **({"attribution": simbad_provenance(row.get("coo_bibcode"))} if catalogue == "simbad" else {}))
+              for row in native if row.get(key)]
+        annotations = {"warnings": list(SIMBAD_GUIDANCE)} if catalogue == "simbad" else {}
+        return _rows(source,rows,adql=sql,frame="ICRS",**annotations)
     except UpstreamError as e:
         return upstream_result(e,source)
     except (ValueError, ParseError, DefusedXmlException, csv.Error):

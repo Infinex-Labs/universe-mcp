@@ -76,7 +76,12 @@
       "note": "Scope is the public PS1 stack route only. DSS is noncommercial CC BY-NC-SA 4.0 and link-only; proprietary/HLSP/multi-mission rights remain separate. FITS not rehosted. No claim about extended-galaxy photometric accuracy."
     },
     "simbad": {
-      "status": "pending"
+      "status": "tested",
+      "tested_at": "2026-12-07",
+      "query_evidence": "tests/live_simbad_objects.py: compact M1 and M31 resolve to native identifiers in actual local MCP stdio calls, with explicit mirror provenance.",
+      "representative_asset_evidence": "test_reports/live-simbad-objects.jsonl: original SIMBAD TAP object rows matched a separate official CfA query on identifier, ICRS degrees and original coordinate bibliography.",
+      "rights_evidence": "https://simbad.idia.ac.za/simbad/ ; https://simbad.harvard.edu/simbad/ ; https://opendatacommons.org/licenses/odbl/1-0/",
+      "note": "Bounded SIMBAD object lookups under named database terms; credit CDS and original citations. Not raw observation access, a database redistribution claim, or recovery of the Strasbourg origin."
     },
     "vizier": {
       "status": "rights_restricted",
