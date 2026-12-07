@@ -19,7 +19,7 @@ Every one of the 46 source targets in the PRD is in registry.tsv. “Response ve
 | MAST | Released Pan-STARRS1 stack science cutouts are anonymous with scoped STScI/PS1 attribution and a small native sample. Proprietary mission data remain gated. STScI’s DSS terms restrict commercial reuse; DSS tools provide references only. |
 | SIMBAD | TAP/name resolution. [CDS incident notice](https://cds.unistra.fr/) reported degraded origin. The probe explicitly names the official mirror; do not silently substitute it. |
 | VizieR | Named CfA mirror for the Gaia DR3 main catalogue. Same [Gaia rights and attribution](https://www.cosmos.esa.int/web/esdc/terms-and-conditions) as the ESA source. Local noncommercial research/education only; hosted link-out. Do not extrapolate to other VizieR catalogues. |
-| NED | TAP, not legacy query path. Test extragalactic identifier, position and reference. |
+| NED | [Current anonymous redshift API](docs/ned-redshifts.md) for native cited heliocentric measurements; separate TAP preferred-name/cone search. No bulk catalogue or spectrum redistribution claim. |
 | IRSA | Public infrared catalogue and original 2MASS All-Sky Atlas science FITS; optional 5×5 native sample. Credit the published survey per the IRSA All-Sky policy. No FITS rehosting; other datasets and redistribution conditions are separate. |
 | Gaia | Public anonymous DR3 TAP, with exact source ID. The [ESA terms](https://www.cosmos.esa.int/web/esdc/terms-and-conditions) require Gaia mission credit and prior authorization for commercial use. Universe provides bounded rows only for expressly local noncommercial research/education, and link-out in hosted staging. |
 | ESASky | TAP discovery; schema check isn't a successful imagery result. |

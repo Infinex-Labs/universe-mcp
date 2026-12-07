@@ -86,7 +86,12 @@
       "note": "Validated live I/355/gaiadr3 rows for the representative cone, including native source ID, epoch, sky position, parallax and error, G magnitude and RUWE matched against direct ESA Gaia DR3 CSV at published precision. No broader VizieR licensing or availability claim. See test_reports/live-gaia-dr3.jsonl."
     },
     "ned": {
-      "status": "pending"
+      "status": "tested",
+      "tested_at": "2026-12-07",
+      "query_evidence": "tests/live_ned_redshifts.py: exact MESSIER 031 target via the current anonymous RedshiftsOfObject API over local MCP stdio, with both bounded complete and truncated results.",
+      "representative_asset_evidence": "test_reports/live-ned-redshifts.jsonl: original native heliocentric UZC fiducial redshift, uncertainty, signed apparent velocity and bibcode; apparent velocity and uncertainty match the exact HEASARC UZC counterpart at published km/s precision.",
+      "rights_evidence": "https://ned.ipac.caltech.edu/Documents/Guides/Interface/ObjectLookup ; https://ned.ipac.caltech.edu/Documents/Overview/Acknowledgments ; https://heasarc.gsfc.nasa.gov/W3Browse/galaxy-catalog/uzc.html",
+      "note": "Only live bounded local measurement queries with NED and original-publication credit. Caltech copyright notice applies; no tables redistributed, no spectra or broader licensing claimed."
     },
     "irsa": {
       "status": "tested",
