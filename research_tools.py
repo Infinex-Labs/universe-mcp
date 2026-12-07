@@ -17,6 +17,10 @@ _ARXIV="https://export.arxiv.org/api/query"
 _CROSSREF="https://api.crossref.org/works"
 _GW="https://gwosc.org/api/v2"
 _ICE="https://dataverse.harvard.edu/api/datasets/:persistentId/"
+_ICE_RELEASE = {
+    "dr2": ("10.7910/DVN/MMIIZA", 13597946, 2008, 2022),
+    "point_source_2008_2018": ("10.7910/DVN/VKL316", 10218360, 2008, 2018),
+}
 _OSDR="https://osdr.nasa.gov/geode-py/ws/api/mission/"
 _TAP={
  "gaia_dr3":{"source":"gaia","endpoint":"https://gea.esac.esa.int/tap-server/tap/sync",
@@ -275,24 +279,52 @@ def search_gravitational_waves(event:str="GW150914",catalogue:Literal["GWTC-1-co
         return _rows(source,rows,warnings=["Event metadata only; detector and quality flags must be verified on the strain product."])
     except UpstreamError as e:return upstream_result(e,source)
 
-def search_particle_observations(provider:Literal["icecube","pierre_auger"]="icecube")->dict[str,Any]:
-    """Find documented public neutrino or cosmic-ray datasets, report version and original links."""
+def search_particle_observations(provider:Literal["icecube","pierre_auger"]="icecube",
+                                 release:Literal["dr2","point_source_2008_2018"]="dr2")->dict[str,Any]:
+    """Find distinct public particle data releases. IceCube returns exact release/file metadata only."""
     if provider=="pierre_auger":
         p="https://opendata.auger.org/data.php"
         return _rows(provider,[_record(provider,"public-data-release",source_url=p,
                  title="Pierre Auger Observatory cosmic-ray public release",access="public_release_link")],
                  warnings=["For the Phase-I high-energy reconstruction tables, use get_auger_phase1_showers. This release link does not load raw traces."])
     try:
-        data=http_json(_ICE,params={"persistentId":"doi:10.7910/DVN/MMIIZA"})["data"]
+        if provider != "icecube" or release not in _ICE_RELEASE:
+            raise ValueError("Choose one documented IceCube release")
+        doi, file_id, first_year, last_year = _ICE_RELEASE[release]
+        data=http_json(_ICE,params={"persistentId":"doi:"+doi})["data"]
         last=data["latestVersion"]
+        if last.get("datasetPersistentId") != "doi:"+doi or last.get("versionState") != "RELEASED":
+            raise ValueError("Expected the exact released dataset identity")
+        license_info=last.get("license") or {}
+        if license_info.get("rightsIdentifier") != "CC0-1.0":
+            return result("rights_restricted",source=provider,results=[],
+                          warnings=["The named public CC0 data-release terms could not be confirmed."])
         fields=last.get("metadataBlocks",{}).get("citation",{}).get("fields",[])
         title=next((x["value"] for x in fields if x.get("typeName")=="title"),"IceCube public data")
-        doi=last.get("datasetPersistentId") or data.get("persistentUrl") or "doi:10.7910/DVN/MMIIZA"
-        row=_record(provider,str(doi),source_url="https://doi.org/10.7910/DVN/MMIIZA",title=title,
-                    release_version=f'{last.get("versionNumber","?")}.{last.get("versionMinorNumber","?")}',
-                    access="public_release_metadata")
-        return _rows(provider,[row],warnings=["Versioned release, not a live event feed."])
+        candidates=[f for f in last["files"] if f.get("directoryLabel")=="events"
+                    and (f.get("dataFile") or {}).get("id")==file_id and f.get("restricted") is False]
+        if len(candidates) != 1:
+            raise ValueError("Expected one named released IC40 event file")
+        native=candidates[0]["dataFile"]
+        checksum=native.get("checksum") or {}
+        if (native.get("filename")!="IC40_exp.tab" or native.get("originalFileName")!="IC40_exp.csv"
+            or checksum.get("type")!="MD5" or not re.fullmatch(r"[0-9a-f]{32}",checksum.get("value") or "")
+            or type(native.get("originalFileSize")) is not int or not 1 <= native["originalFileSize"] <= 10_000_000
+            or type(last.get("versionNumber")) is not int or type(last.get("versionMinorNumber")) is not int):
+            raise ValueError("Unexpected original event-file description")
+        row=_record(provider,"doi:"+doi,source_url="https://doi.org/"+doi,title=title,
+                    release_version=f'{last["versionNumber"]}.{last["versionMinorNumber"]}',
+                    licence="CC0-1.0",coverage_years=[first_year,last_year],access="public_release_metadata",
+                    event_file={"directory":"events","season":"IC40","file_id":file_id,
+                                "original_filename":"IC40_exp.csv","original_size":native["originalFileSize"],
+                                "deposited_representation":"IC40_exp.tab","catalogue_checksum":checksum["value"],
+                                "catalogue_checksum_type":"MD5","original_verified":False,
+                                "landing_url":f"https://dataverse.harvard.edu/file.xhtml?fileId={file_id}"})
+        return _rows(provider,[row],warnings=["Versioned release metadata, not an original file or live event feed.",
+                         "The two releases overlap. Do not combine their event samples."])
     except UpstreamError as e:return upstream_result(e,provider)
+    except (KeyError,TypeError,ValueError,AttributeError):
+        return result("unexpected_response",source=provider,results=[])
 
 def search_space_biology(mission:str="SpaceX-8")->dict[str,Any]:
     """Discover non-sensitive, released mission catalogue metadata only; no sequences or protocols."""

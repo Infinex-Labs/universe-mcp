@@ -247,8 +247,9 @@
   },
   "icecube": {
     "tool": "search_icecube_track_candidates",
-    "coverage": "2008–18 reconstructed track candidates via HEASARC; separate DR2 release metadata, not real-time alerts or raw detector events.",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "Historical HEASARC reconstructed candidate catalogue plus distinct and exact Dataverse releases (2008–18 and DR2), CC0 and IC40 events metadata. No original files verified.",
+    "stage": "implemented_or_link_out_subset",
+    "fixture": "docs/icecube-release-metadata.md"
   },
   "breakthrough_listen": {
     "tool": "get_frb121102_bursts",

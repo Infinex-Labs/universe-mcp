@@ -250,8 +250,8 @@
     },
     "icecube": {
       "status": "pending",
-      "partial_evidence": "test_reports/live-icecube-candidates.jsonl (live HEASARC candidate rows and pagination)",
-      "note": "ICECUBEPSC 10-year reduced event catalogue via documented HEASARC mirror; raw detector/DR2 assets and other releases remain separate. Harvard Dataverse identifies the corresponding IceTracks DR1 V2 source deposit as CC0 1.0; do not apply a blanket license to other releases."
+      "partial_evidence": "docs/icecube-release-metadata.md (two named Dataverse versions and distinct original file metadata); test_reports/live-icecube-candidates.jsonl (HEASARC candidate rows).",
+      "note": "The two overlapping named Dataverse releases are CC0; the original file route redirects and was not followed. No original event CSV bytes, raw detector files or live expiry checked. HEASARC reconstructs a separate 2008–18 mirror; do not conflate it with DR2."
     },
     "breakthrough_listen": {
       "status": "tested",
