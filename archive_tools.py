@@ -34,6 +34,32 @@ def _index(limit,offset=0):
 NASA_CKAN = "https://data.nasa.gov/api/3/action/"
 NASA_CKAN_SLUG = re.compile(r"[a-z0-9][a-z0-9_-]{1,99}")
 NASA_CKAN_UUID = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
+_NASA_UZC_ID = "55e3b2cb-44d0-479b-864b-f801adb4f01f"
+_NASA_UZC_RESOURCE = "649809c1-2a16-45a9-a420-f5385639daea"
+_NASA_UZC_CONE = "https://heasarc.gsfc.nasa.gov/xamin/vo/cone"
+_NASA_UZC_RIGHTS = "https://www.usa.gov/government-works"
+
+
+def _nasa_catalogue_science_route(item, resources):
+    """Recognize only a pinned catalogue resource; never pass through arbitrary provider URLs."""
+    if item.get("id") != _NASA_UZC_ID or item.get("name") != "updated-zwicky-catalog":
+        return None
+    extras = item.get("extras")
+    if not isinstance(extras, list):
+        return None
+    expected = {"identifier": "ivo://nasa.heasarc/uzc", "accessLevel": "public", "license": _NASA_UZC_RIGHTS}
+    for k, v in expected.items():
+        if [x.get("value") for x in extras if isinstance(x, dict) and x.get("key") == k] != [v]:
+            return None
+    links = [x for x in resources if isinstance(x, dict) and x.get("id") == _NASA_UZC_RESOURCE]
+    if len(links) != 1 or links[0].get("url") != _NASA_UZC_CONE + "?showoffsets&table=uzc&":
+        return None
+    return {"provider": "NASA HEASARC", "resource_id": _NASA_UZC_RESOURCE,
+            "kind": "parameterized_cone_service", "source_url": _NASA_UZC_CONE + "?showoffsets&table=uzc&",
+            "example_url": _NASA_UZC_CONE + "?showoffsets=&table=uzc&RA=10.68458333&DEC=41.26888889&SR=0.005",
+            "catalogue_rights_reference": _NASA_UZC_RIGHTS,
+            "rights_scope": "Catalogue reference only; no permission to redistribute underlying observations is inferred."}
+
 
 
 def _nasa_dataset_row(item):
@@ -52,9 +78,11 @@ def _nasa_dataset_row(item):
     resources = item.get("resources", [])
     if not isinstance(resources, list):
         raise ValueError("Expected a NASA catalogue resource list")
+    science_route = _nasa_catalogue_science_route(item, resources)
     return _save(src, native_id, title=item.get("title"),
                  license=item.get("license_title"), license_id=license_id, catalogue_rights=rights,
                  catalog_open=item.get("isopen"), catalog_asset_count=len(resources),
+                 **({"science_route": science_route} if science_route is not None else {}),
                  published_at=item.get("metadata_created"),
                  source_url="https://data.nasa.gov/dataset/" + name)
 

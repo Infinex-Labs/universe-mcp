@@ -121,9 +121,12 @@
       "note": "Only the named NASA historical film scan is verified. Credit NASA and Neil Armstrong; no implied endorsement, commercial likeness rights, APOD history, original data for other images, calibrated measurements or general content rehosting claimed."
     },
     "data_nasa_gov": {
-      "status": "pending",
-      "partial_evidence": "docs/nasa-ckan-rights-verification.md: local MCP exact LADEE, Meteorite Landings and NASA GEOS historical plume records and source licence labels.",
-      "note": "Metadata verified. NASA-labelled CC0 plume CSV route requires a redirect and the unsigned direct asset denied access. No original files or real signed expiry claimed. The Meteorite Landings catalogue does not specify rights."
+      "status": "tested",
+      "tested_at": "2026-12-07",
+      "query_evidence": "tests/live_nasa_ckan_uzc.py: exact Updated Zwicky Catalog slug and returned UUID via local MCP stdio, pinning the listed HEASARC resource.",
+      "representative_asset_evidence": "test_reports/live-nasa-ckan-uzc.jsonl: original bounded native HEASARC cone response for the CKAN-linked UZC row; identifier, signed apparent heliocentric velocity and RMS uncertainty independently matched via HEASARC TAP.",
+      "rights_evidence": "https://data.nasa.gov/dataset/updated-zwicky-catalog ; https://www.usa.gov/government-works ; https://heasarc.gsfc.nasa.gov/W3Browse/galaxy-catalog/uzc.html",
+      "note": "Only public CKAN discovery and link-out to the listed UZC cone service are verified. NASA government works reference is retained alongside other-license-specified; no licence inferred for rehosting observations. LADEE, Meteorite Landings and NASA GEOS plume remain metadata-only examples; no plume CSV or signed expiry claim."
     },
     "nasa_pds": {
       "status": "tested",
