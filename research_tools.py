@@ -14,6 +14,8 @@ from core import http_json,http_bytes,result,remember,lookup,UpstreamError,upstr
 from auth_rules import provider_access
 
 _ARXIV="https://export.arxiv.org/api/query"
+_ARXIV_ID = re.compile(r"(?:[0-9]{4}\.[0-9]{4,5}|[a-z][a-z.\-]{0,30}/[0-9]{7})(?:v[1-9][0-9]{0,3})?", re.ASCII)
+_ARXIV_ENTRY_ID = re.compile(r"https?://arxiv\.org/abs/(.+)", re.ASCII)
 _CROSSREF="https://api.crossref.org/works"
 _GW="https://gwosc.org/api/v2"
 _ICE="https://dataverse.harvard.edu/api/datasets/:persistentId/"
@@ -52,9 +54,11 @@ def _term(text):
     return text.strip()
 
 def search_research_papers(query:str="",provider:Literal["arxiv","crossref","ads"]="arxiv",
-                            limit:int=5,offset:int=0,doi:str="")->dict[str,Any]:
-    """Search public preprint or publication metadata. ADS is link-only for public reuse."""
+                            limit:int=5,offset:int=0,doi:str="",arxiv_id:str="")->dict[str,Any]:
+    """Search public publication metadata or resolve an exact, versioned arXiv ID. ADS is link-only."""
     _bounded(limit,offset)
+    if arxiv_id and (provider!="arxiv" or query or doi or offset or not _ARXIV_ID.fullmatch(arxiv_id)):
+        raise ValueError("Use a valid arXiv ID by itself with provider arxiv and offset zero.")
     if provider=="ads":
         return result("rights_restricted",source="nasa_ads",access=provider_access("nasa_ads","search"),
                       official_search_url="https://ui.adsabs.harvard.edu/",results=[])
@@ -82,29 +86,47 @@ def search_research_papers(query:str="",provider:Literal["arxiv","crossref","ads
                       source_url="https://doi.org/"+quote(identifier,safe="/"),relation=relation,
                       publication_type=item.get("type"),citation={"doi":identifier}))
             return _rows("crossref",rows,next_offset=offset+limit if not doi and len(rows)==limit else None)
-        q=" AND ".join("all:"+word for word in re.findall(r"[A-Za-z0-9-]{2,35}",_term(query))[:10])
-        if not q: raise ValueError("Use searchable alphanumeric keywords")
-        raw=http_bytes(_ARXIV,params={"search_query":q,"start":offset,"max_results":limit,"sortBy":"relevance"},
-                       headers={"Accept":"application/atom+xml"},cap=800000)
-        root=fromstring(raw)
+        if arxiv_id:
+            params={"id_list":arxiv_id,"start":0,"max_results":1}
+        else:
+            q=" AND ".join("all:"+word for word in re.findall(r"[A-Za-z0-9-]{2,35}",_term(query))[:10])
+            if not q: raise ValueError("Use searchable alphanumeric keywords")
+            params={"search_query":q,"start":offset,"max_results":limit,"sortBy":"relevance"}
+        raw=http_bytes(_ARXIV,params=params,headers={"Accept":"application/atom+xml"},cap=800000)
+        root=fromstring(raw,forbid_dtd=True,forbid_entities=True,forbid_external=True)
         ns={"a":"http://www.w3.org/2005/Atom","arxiv":"http://arxiv.org/schemas/atom"}
+        if root.tag != "{http://www.w3.org/2005/Atom}feed":
+            return result("unexpected_response",source="arxiv",results=[])
+        entries=root.findall("a:entry",ns)
+        if arxiv_id and len(entries)>1:
+            return result("unexpected_response",source="arxiv",results=[])
         rows=[]
-        for item in root.findall("a:entry",ns)[:limit]:
-            identifier=item.findtext("a:id",namespaces=ns)
-            if not identifier or "/abs/" not in identifier:continue
-            short=identifier.rsplit("/abs/",1)[-1]
+        for item in entries[:limit]:
+            identifier=item.findtext("a:id",default="",namespaces=ns)
+            match=_ARXIV_ENTRY_ID.fullmatch(identifier)
+            short=match[1] if match else ""
+            if not _ARXIV_ID.fullmatch(short):
+                return result("unexpected_response",source="arxiv",results=[])
+            version_base=re.sub(r"v[1-9][0-9]{0,3}$","",short)
+            if arxiv_id and (short==version_base or arxiv_id not in (short,version_base)):
+                return result("unexpected_response",source="arxiv",results=[])
             archive_doi=item.findtext("arxiv:doi",namespaces=ns)
             rows.append(_record("arxiv",short,title=" ".join((item.findtext("a:title",default="",namespaces=ns)).split()),
                  authors=[a.findtext("a:name",namespaces=ns) for a in item.findall("a:author",ns)[:20]],
                  published_at=item.findtext("a:published",namespaces=ns),doi=archive_doi,
                  source_url="https://arxiv.org/abs/"+quote(short,safe="/"),publication_type="preprint",
-                 citation={"arxiv_id":short,"doi":archive_doi}))
-        return _rows("arxiv",rows,next_offset=offset+limit if len(rows)==limit else None)
+                 citation={"arxiv_id":short,"doi":archive_doi}, rights="check_version_landing_page"))
+        return _rows("arxiv",rows,next_offset=offset+limit if not arxiv_id and len(rows)==limit else None,
+                     warnings=["arXiv metadata does not license the PDF. Check the exact version landing page.",
+                               "The DOI is as reported by arXiv. Cross-check against the work before citing."])
     except UpstreamError as e:
         return upstream_result(e,provider)
+    except (ParseError,DefusedXmlException):
+        return result("unexpected_response",source=provider,results=[])
     except (KeyError,ValueError,TypeError) as e:
         if isinstance(e,ValueError):raise
         return result("unexpected_response",source=provider,results=[])
+
 
 _DOI = re.compile(r"10\.\d{4,9}/[-._;()/:A-Za-z0-9]{1,140}", re.ASCII)
 _DATACITE = "https://api.datacite.org/dois"

@@ -276,7 +276,12 @@
       "note": "Exact NTRS catalogue metadata verified. The individual NASA report is labelled US government work with public use permitted. The original PDF bytes and live expiration have not been verified; signed download links are never returned. No general NTRS rights claimed."
     },
     "arxiv": {
-      "status": "pending"
+      "status": "tested",
+      "tested_at": "2026-12-07",
+      "query_evidence": "tests/live_arxiv_version.py: exact arXiv:2104.11816v1 Atom metadata over local MCP stdio, named title and related journal DOI.",
+      "representative_asset_evidence": "test_reports/live-arxiv-version.jsonl: original unsigned 6-page versioned s4cmb PDF from arXiv, validated file, title, exact first-page version, matching journal DOI and file digest.",
+      "rights_evidence": "https://arxiv.org/abs/2104.11816v1 ; https://joss.theoj.org/papers/10.21105/joss.03022 ; https://info.arxiv.org/help/api/tou.html",
+      "note": "Only the named Fabbian and Peloton paper is verified under CC BY 4.0. MCP remains metadata and link-out, not PDF proxy. No data or software licence inferred from this paper."
     },
     "nasa_ads": {
       "status": "rights_restricted",

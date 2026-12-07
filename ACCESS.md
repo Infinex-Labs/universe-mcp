@@ -45,7 +45,7 @@ Every one of the 46 source targets in the PRD is in registry.tsv. “Response ve
 | Breakthrough Listen | Released FRB 121102 Table 2 CSV verified under CC BY 4.0 with attribution. General search and large filterbank products remain link-out and have separate rights. |
 | NASA OSDR | Public mission/study metadata only in this prototype; restricted datasets excluded. |
 | NASA NTRS | [Public civilian search and exact NASA-SP-214 citation](docs/ntrs-lunar-verification.md). Use NASA’s citation page for the listed original; no PDF bytes or signed links returned. Rights vary by report. |
-| arXiv | [API terms](https://info.arxiv.org/help/api/tou.html): one connection and at least three seconds between calls; do not inherit full-text rights from public metadata. |
+| arXiv | [Exact versioned Atom lookup and scoped PDF verification](docs/arxiv-version-verification.md). [API terms](https://info.arxiv.org/help/api/tou.html): one connection and at least three seconds between calls; do not inherit full-text rights from public metadata. |
 | NASA ADS | [Terms](https://ui.adsabs.harvard.edu/help/terms/) restrict redistribution and systematic copying. Link out by default; obtain written permission before serving API-derived records to third parties. |
 | CelesTrak | [Usage policy](https://celestrak.org/usage-policy.php) prefers CSV and limits GP refresh to two-hour intervals. Preserve epoch and cache. |
 | Space-Track | [Registered access](https://www.space-track.org/documentation) with general and class-specific rate limits; only redistribute data allowed by terms, with attribution. |
