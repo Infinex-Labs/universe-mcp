@@ -66,10 +66,11 @@
       "status": "pending"
     },
     "jaxa_gportal": {
-      "status": "pending",
-      "partial_evidence": "test_reports/live-jaxa-catalogue.jsonl",
-      "restriction_evidence": "https://www.gportal.jaxa.jp/gpr/index/eula?lang=en",
-      "note": "Public collection record verified via JAXA CSW. Documented granule path redirected to site root (direct www variant 404); no product bytes, authenticating or product-rights clearance verified."
+      "status": "account_restricted",
+      "reviewed_at": "2026-12-07",
+      "restriction_evidence": "https://eolp.jaxa.jp/ADEOS_OCTS_L2_RTC_SST.html ; https://www.gportal.jaxa.jp/user/regist?lang=en ; docs/jaxa-sst-access.md ; tests/live_jaxa_catalogue.py",
+      "supported_fallback": "Anonymous CSW collection discovery, exact verified DOI citation and an official G-Portal sign-in link. No granule URLs or scientific files are served.",
+      "note": "JAXA documents account registration for original files of ADEOS OCTS L2 RTC SST. Separately verified native CSW record and JAXA DOI page. Observed no authenticated product download; failed legacy granule path is not evidence about account access. Peaceful use, attribution and commercial notification are separate from authentication."
     },
     "eumetsat": {
       "status": "account_restricted",
