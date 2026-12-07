@@ -15,7 +15,7 @@ from auth_rules import Operation, provider_access
 from firms import get_hotspots
 from request_scope import local_credentials_enabled
 from earth_tools import search_earth_observations
-import earth_tools, astro_tools, space_tools, research_tools, analysis_tools, pds_reuse, archive_tools, noaa_cdo, jaxa_catalogue, insight_rad, eumetsat_products, optical_nir, planck_rimo, usgs_m2m, frb_release, icecube_catalogue, auger_catalogue, wmap_ilc
+import earth_tools, astro_tools, space_tools, research_tools, analysis_tools, pds_reuse, archive_tools, noaa_cdo, jaxa_catalogue, insight_rad, eumetsat_products, optical_nir, planck_rimo, usgs_m2m, frb_release, icecube_catalogue, auger_catalogue, wmap_ilc, rosat_bsc
 
 mcp = FastMCP("Universe MCP", stateless_http=True, json_response=True, max_request_body_size=3_145_728)
 SOURCES = {r["id"]:r for r in read_registry()}
@@ -157,7 +157,7 @@ def search_exoplanets(max_distance_pc:float=20,order:Literal["distance","name"]=
     except (KeyError,TypeError,ValueError,OverflowError,AttributeError):
         return result("unexpected_response",source=source,results=[])
 
-for module in (earth_tools,astro_tools,space_tools,research_tools,analysis_tools,pds_reuse,archive_tools,noaa_cdo,jaxa_catalogue,insight_rad,eumetsat_products,optical_nir,planck_rimo,usgs_m2m,frb_release,icecube_catalogue,auger_catalogue,wmap_ilc):
+for module in (earth_tools,astro_tools,space_tools,research_tools,analysis_tools,pds_reuse,archive_tools,noaa_cdo,jaxa_catalogue,insight_rad,eumetsat_products,optical_nir,planck_rimo,usgs_m2m,frb_release,icecube_catalogue,auger_catalogue,wmap_ilc,rosat_bsc):
     module.register(mcp)
 
 if __name__=="__main__":

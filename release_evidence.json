@@ -156,9 +156,12 @@
       "status": "pending"
     },
     "heasarc": {
-      "status": "pending",
-      "partial_evidence": "test_reports/live-icecube-candidates.jsonl",
-      "note": "Chandra and XMM real cone queries repaired using supported VOTable format. Does not verify mission science files, rights or general TAP."
+      "status": "tested",
+      "tested_at": "2026-12-07",
+      "query_evidence": "docs/heasarc-rosat-bsc-verification.md: exact historical RASS Bright Source 1RXS J004241.8+411535 via local MCP and HEASARC TAP.",
+      "representative_asset_evidence": "docs/heasarc-rosat-bsc-verification.md: complete original HEASARC TDAT gzip fetched twice, exact native row and numeric fields matched TAP and stdio.",
+      "rights_evidence": "https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rassbsc.html ; https://heasarc.gsfc.nasa.gov/docs/heasarc/acknow.html",
+      "note": "Only anonymous RASS-BSC and its native catalogue export verified. Cite Voges et al. and HEASARC; no raw events, spectra, energy flux, catalogue redistribution or other collections claimed."
     },
     "sdss": {
       "status": "tested",
