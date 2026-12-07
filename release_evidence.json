@@ -316,7 +316,12 @@
       "status": "pending"
     },
     "launch_library": {
-      "status": "pending"
+      "status": "tested",
+      "tested_at": "2026-12-07",
+      "query_evidence": "tests/live_launch_library_webb.py: public production MCP search of the historical Webb science mission, exact native ID, status and canonical citation.",
+      "representative_asset_evidence": "tests/live_launch_library_webb.py: original public JSON detail record, matching identity, status and UTC event time; NASA corroborates the date and minute. JSON is the catalogue product, not mission telemetry.",
+      "rights_evidence": "https://github.com/TheSpaceDevs/Tutorials/blob/main/faqs/faq_TSD.md#terms-of-use ; https://ll.thespacedevs.com/docs",
+      "note": "One historical civilian science mission only. Credit The Space Devs; preserve factual fields and do not mirror the database, media, prose or operational feed. NASA corroboration does not establish seconds."
     }
   },
   "scenarios": {

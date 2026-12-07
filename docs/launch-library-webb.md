@@ -1,0 +1,5 @@
+# Launch Library 2: historical Webb record
+
+The [production API](https://ll.thespacedevs.com/docs) was checked for one historical civilian science mission. Universe MCP returned the [native Webb record](https://ll.thespacedevs.com/2.3.0/launches/d0fa4bb2-80ea-4808-af08-7785dde53bf6/) from a historical search. That canonical detail record agrees on the mission identifier, completed status, and UTC timestamp. [NASA Science](https://science.nasa.gov/mission/webb/launch/) independently confirms the date and UTC minute, not the seconds shown by the catalogue.
+
+The API uses a limited anonymous quota. The development API is not a substitute for production historical coverage. [The Space Devs' terms](https://github.com/TheSpaceDevs/Tutorials/blob/main/faqs/faq_TSD.md#terms-of-use) permit using the data, discourage unmodified forwarding and encourage attribution. MCP credits The Space Devs and returns selected factual catalogue fields, not the provider's media, prose, telemetry or operational feed.

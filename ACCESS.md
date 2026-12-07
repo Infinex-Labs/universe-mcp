@@ -49,7 +49,7 @@ Every one of the 46 source targets in the PRD is in registry.tsv. “Response ve
 | NASA ADS | [Terms](https://ui.adsabs.harvard.edu/help/terms/) restrict redistribution and systematic copying. Link out by default; obtain written permission before serving API-derived records to third parties. |
 | CelesTrak | [Usage policy](https://celestrak.org/usage-policy.php) prefers CSV and limits GP refresh to two-hour intervals. Preserve epoch and cache. |
 | Space-Track | [Registered access](https://www.space-track.org/documentation) with general and class-specific rate limits; only redistribute data allowed by terms, with attribution. |
-| Launch Library | Versioned API, production quota and dev staleness; launch schedules remain provisional. |
+| Launch Library | Production v2.3 civilian metadata with [verified historical Webb search and citation](docs/launch-library-webb.md). Development data can be stale; launch schedules remain provisional. |
 
 ## Coverage obligations beyond provider names
 
