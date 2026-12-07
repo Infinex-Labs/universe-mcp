@@ -374,6 +374,20 @@
           "No individual key for the listed public route. Data and reuse terms still apply."
         ]
       },
+      "harps_phase3_hd10700": {
+        "search": [
+          "none",
+          null,
+          "https://www.eso.org/sci/observing/phase3/release_description.html",
+          "Exact released HARPS HD10700 ObsCore metadata."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://www.eso.org/sci/observing/phase3/release_description.html",
+          "Bounded native Phase 3 FITS read for the exact published observation. Follow ESO attribution."
+        ]
+      },
       "proprietary": {
         "search": [
           "entitlement",

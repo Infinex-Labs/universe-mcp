@@ -177,7 +177,12 @@
       "note": "SDSS identifies data in public releases as public domain and requests acknowledgement. Other FITS profiles, programs and DR20 coverage not verified by this path."
     },
     "eso": {
-      "status": "pending"
+      "status": "tested",
+      "tested_at": "2026-12-07",
+      "query_evidence": "docs/eso-harps-verification.md: public ESO ObsCore cone and exact released HARPS record ADP.2014-09-16T11:03:32.130 through local MCP.",
+      "representative_asset_evidence": "docs/eso-harps-verification.md: complete native Phase 3 FITS binary table and separately downloaded complete native vector equality, seven in-place wavelength/signal samples.",
+      "rights_evidence": "https://www.eso.org/sci/observing/phase3/release_description.html ; https://www.eso.org/sci/observing/phase3/news.html",
+      "note": "Named published HD10700 product only. Acknowledge ESO and observing programme; CC BY 4.0 for ESO Science Data Products. Wavelength calibrated, uncalibrated signal, missing uncertainties. No proprietary product or raw-data rehosting claims."
     },
     "alma": {
       "status": "tested",

@@ -192,8 +192,9 @@
   },
   "eso": {
     "tool": "search_eso_public_observations",
-    "coverage": "Bounded ObsCore public-only search path; live sample pending",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "Public ObsCore past-release-filtered results; exact native HARPS HD10700 Phase 3 spectrum and instrument samples. No proprietary access.",
+    "stage": "verified_public_subset",
+    "fixture": "docs/eso-harps-verification.md"
   },
   "alma": {
     "tool": "search_radio_observations",

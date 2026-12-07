@@ -63,6 +63,9 @@ add("mast","panstarrs_stack_cutout",search=public(ps1),download=public(ps1,"Anon
 add("mast","exclusive_access",download=gated("entitlement","MyST account and Auth.MAST token",mast,"Only an eligible user can access EAP products. The public Universe MCP does not unlock embargoed data."))
 eso="https://archive.hq.eso.org/cms/eso-data/programmatic-access/authentication-and-authorisation.html"
 add("eso","public",search=public(eso),download=public(eso))
+harps_public="https://www.eso.org/sci/observing/phase3/release_description.html"
+add("eso","harps_phase3_hd10700",search=public(harps_public,"Exact released HARPS HD10700 ObsCore metadata."),
+    download=public(harps_public,"Bounded native Phase 3 FITS read for the exact published observation. Follow ESO attribution."))
 add("eso","proprietary",search=gated("entitlement","ESO account and OAuth/OIDC token",eso,"User must already have metadata permission; public Universe MCP only handles released products."),
     download=gated("entitlement","ESO account and OAuth/OIDC token",eso,"User must already have file permission; public Universe MCP only handles released products."))
 alma="https://almascience.eso.org/alma-data/alma-data-b-1"

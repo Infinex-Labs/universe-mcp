@@ -17,6 +17,7 @@ from ghcn_daily import search_noaa_climate
 from hirise_ard import get_hirise_ard_sample
 from sdss_lite import get_sdss_dr17_optical_spectrum
 from spdf_ace import get_space_plasma_timeseries
+from eso_harps import get_eso_harps_spectrum, has_released
 from core import http_json,http_bytes,result,remember,UpstreamError,upstream_result
 
 def _rows(src,rows,**extras):
@@ -228,11 +229,11 @@ def get_cmb_map_reference(provider:Literal["nasa_lambda","esa_planck"]="nasa_lam
     except UpstreamError as e:return upstream_result(e,provider)
 
 def search_eso_public_observations(ra_deg:float,dec_deg:float,radius_deg:float=.05,limit:int=5)->dict[str,Any]:
-    """Search bounded ESO ObsCore metadata and surface only rows explicitly marked public."""
+    """Search bounded ESO ObsCore metadata and surface only rows with a past public release date."""
     _index(limit)
     if not 0<=ra_deg<360 or not -90<=dec_deg<=90 or not .001<=radius_deg<=.5:raise ValueError("Use a valid ICRS cone")
     src="eso"
-    q=(f"SELECT TOP {limit} obs_publisher_did,instrument_name,s_ra,s_dec,dataproduct_type,data_rights,em_min,em_max "
+    q=(f"SELECT TOP {limit} obs_publisher_did,instrument_name,s_ra,s_dec,dataproduct_type,obs_release_date,em_min,em_max "
        f"FROM ivoa.ObsCore WHERE INTERSECTS(CIRCLE('ICRS',{ra_deg:.7f},{dec_deg:.7f},{radius_deg:.7f}),s_region)=1")
     try:
         raw=http_bytes("https://archive.eso.org/tap_obs/sync",params={"REQUEST":"doQuery","LANG":"ADQL","FORMAT":"csv","QUERY":q},
@@ -241,8 +242,8 @@ def search_eso_public_observations(ra_deg:float,dec_deg:float,radius_deg:float=.
         if "obs_publisher_did" not in (reader.fieldnames or []):return result("unexpected_response",source=src,results=[])
         rows=[_save(src,x["obs_publisher_did"],title=x.get("instrument_name"),native=x,spectral_axis_unit="m",
                     frame="ICRS",source_url="https://archive.eso.org/scienceportal/")
-              for x in reader if (x.get("data_rights") or "").casefold()=="public" and x.get("obs_publisher_did")]
-        return _rows(src,rows[:limit],warnings=["Search results are filtered to explicitly public rows. This is not a proprietary download adapter."])
+              for x in reader if has_released(x.get("obs_release_date")) and x.get("obs_publisher_did")]
+        return _rows(src,rows[:limit],warnings=["Search results require a past public release date. This is not a proprietary download adapter."])
     except UpstreamError as e:return upstream_result(e,src)
 
 def get_archive_access(source:Literal["usgs_earthexplorer","isro_bhoonidhi","jaxa_gportal","esasky"],
@@ -292,5 +293,5 @@ def search_sdss_spectra(specobjid:str="",limit:int=3,release:Literal["dr17","dr2
 def register(mcp):
     for f in (search_nasa_datasets,search_noaa_climate,get_gibs_tile,get_sdo_observation,
               get_space_plasma_timeseries,search_vizier,get_eumetsat_collection,get_nasa_image,
-              get_moon_trek_tile,get_cmb_map_reference,search_eso_public_observations,get_archive_access,search_sdss_spectra,get_sdss_dr17_optical_spectrum,get_hirise_ard_sample):
+              get_moon_trek_tile,get_cmb_map_reference,search_eso_public_observations,get_eso_harps_spectrum,get_archive_access,search_sdss_spectra,get_sdss_dr17_optical_spectrum,get_hirise_ard_sample):
         mcp.tool(structured_output=True)(f)
