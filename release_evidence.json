@@ -23,10 +23,11 @@
       "note": "Scoped to the named CDSE STAC Sentinel-2 L2A and OAuth OData source SAFE route. OIDC declared on the exact live original-asset entry and supported by official documentation. Copernicus notice and acquisition-year credit refer to the Sentinel dataset. No original bytes, restricted links, credentials, or overall CDSE rights claimed. Earth Search public COG is a separate route."
     },
     "usgs_earthexplorer": {
-      "status": "pending",
-      "partial_evidence": "test_reports/live-earth-provider-routes.jsonl (public LandsatLook); test_reports/http-usgs-m2m.txt (synthetic authenticated M2M)",
-      "restriction_evidence": "https://www.usgs.gov/media/files/m2m-application-token-documentation",
-      "note": "Official public LandsatLook STAC route tested live. Separate local M2M login-token, bounded Landsat 8/9 scene metadata and logout implemented and tested with synthetic fixtures only; no actual account, raw asset/download or rights clearance."
+      "status": "account_restricted",
+      "reviewed_at": "2026-12-07",
+      "restriction_evidence": "https://m2m.cr.usgs.gov/ ; https://www.usgs.gov/media/files/m2m-application-token-documentation ; docs/usgs-m2m-access.md ; tests/live_usgs_m2m_access.py",
+      "supported_fallback": "Public LandsatLook STAC scene search and exact metadata, verified for a named Landsat 8 Collection 2 Level-2 surface reflectance scene. For original files, use USGS EarthExplorer; this route does not serve pixels.",
+      "note": "Scoped to the M2M Landsat Collection 2 Level-2 scene-search route. Anonymous request returned HTTP 500 with UNAUTHORIZED_USER and null data. No actual account, protected session, or original download tested. Landsat public-domain rights and M2M access are separate; no rights claim about other EarthExplorer data."
     },
     "earth_search": {
       "status": "tested",
