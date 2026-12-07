@@ -64,6 +64,12 @@ def provider_access(source: str, operation: Operation, route: str | None = None)
         result.update(adapter_state="implemented_local_noncommercial",
                       rights_reference="https://www.cosmos.esa.int/web/esdc/terms-and-conditions",
                       hosted_mode="link_only")
+    if source == "space_track" and resolved == "registered_api":
+        register = "https://www.space-track.org/auth/createAccount"
+        result.update(portal_url="https://www.space-track.org/", registration_url=register,
+                      terms_url=register,
+                      message="Use the provider portal with your own approved account. Universe MCP does not log in, retrieve orbital records, or redistribute Space-Track data.",
+                      secret_handling="Do not paste Space-Track credentials into chat, an MCP tool, or local MCP configuration.")
     if (source, resolved, operation) == ("usgs_earthexplorer", "m2m", "search"):
         result.update(adapter_state="implemented_local_fixture_only",
                       local_enable_variable="UNIVERSE_USGS_M2M_ENABLED",

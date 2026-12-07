@@ -327,7 +327,11 @@
       "status": "pending"
     },
     "space_track": {
-      "status": "pending"
+      "status": "account_restricted",
+      "reviewed_at": "2026-12-07",
+      "restriction_evidence": "https://www.space-track.org/documentation ; https://www.space-track.org/auth/createAccount ; docs/space-track-access.md ; tests/live_space_track_access.py",
+      "supported_fallback": "Use the official Space-Track portal under its account terms. MCP only links to the provider and does not accept credentials.",
+      "note": "The bounded credential-free request for one ISS record returned HTTP 401 and explicitly required login. No authenticated search, orbital rows, assets, or redistribution permission verified."
     },
     "launch_library": {
       "status": "tested",

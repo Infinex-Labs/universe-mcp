@@ -284,7 +284,7 @@
   },
   "space_track": {
     "tool": "get_source_access",
-    "coverage": "Account and terms; protected API tests pending",
+    "coverage": "Official account and terms link-out; one anonymous ISS catalogue request verified the login boundary. No authenticated adapter.",
     "stage": "implemented_or_link_out_subset"
   },
   "launch_library": {
