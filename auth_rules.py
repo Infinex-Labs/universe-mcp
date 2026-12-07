@@ -43,7 +43,7 @@ def provider_access(source: str, operation: Operation, route: str | None = None)
         ("nasa_lambda","wmap_dr5_ilc","search"), ("nasa_lambda","wmap_dr5_ilc","download"),
         ("earthdata_cmr","lpcloud_mod13q1_v061","search"),
         ("alma","dsharp_as209_continuum","search"), ("alma","dsharp_as209_continuum","download"),
-        ("nasa_donki","ccmc_public","search"),
+        ("nasa_donki","ccmc_public","search"), ("nasa_ntrs","public_subset","search"),
         ("sdo","helioviewer_preview","search"), ("sdo","helioviewer_preview","download"), ("copernicus","stac","search"),
         ("earth_search","sentinel2_c1_public_cog","search"), ("earth_search","sentinel2_c1_public_cog","download"),
         ("nasa_gibs","modis_truecolor_wmts","search"), ("nasa_gibs","modis_truecolor_wmts","download"),

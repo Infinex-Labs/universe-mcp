@@ -1,3 +1,4 @@
+import json
 import unittest
 from datetime import date
 from unittest.mock import patch
@@ -80,11 +81,13 @@ class SpaceToolsTests(unittest.TestCase):
             self.assertEqual(get_solar_activity(DAY, DAY)["status"], "error")
 
     def test_noaa_observation_status(self):
-        self.upstream.return_value = [{"time_tag":"2024-05-10T00:00:00", "kp":3, "observed":"observed"},
-                                      {"time_tag":"2024-05-10T03:00:00", "kp":4, "observed":"predicted"}]
-        row = get_space_weather("predicted")["results"][0]
+        fixture = [{"time_tag":"2024-05-10T00:00:00", "kp":3, "observed":"observed", "noaa_scale":None},
+                   {"time_tag":"2024-05-10T03:00:00", "kp":4, "observed":"predicted", "noaa_scale":None}]
+        with patch("space_tools.http_bytes", return_value=json.dumps(fixture).encode()):
+            row, = get_space_weather("predicted")["results"]
         self.assertIsNone(row["observed_at"])
         self.assertEqual(row["observation_type"], "predicted")
+        self.assertEqual(row["valid_at"], "2024-05-10T03:00:00Z")
 
     def test_jpl_date_table(self):
         self.upstream.return_value = {"result":"""
@@ -125,6 +128,38 @@ $$EOE
         r = search_technical_reports("thermal materials")
         self.assertEqual([x["product_id"] for x in r["results"]], ["321"])
         self.assertNotIn("downloads", r["results"][0])
+
+    def test_exact_ntrs_lunar_citation_only_exposes_public_catalogue(self):
+        citation = "19700000726"
+        self.upstream.return_value = {
+            "id": 19700000726, "title": "Apollo 11 - Preliminary science report",
+            "otherReportNumbers": ["NASA-SP-214"], "distribution": "PUBLIC",
+            "disseminated": "DOCUMENT_AND_METADATA",
+            "copyright": {"determinationType": "GOV_PUBLIC_USE_PERMITTED",
+                          "containsThirdPartyMaterial": False},
+            "downloads": [{"name": citation + ".pdf", "draft": False, "mimetype": "application/pdf",
+                           "links": {"original": f"/api/citations/{citation}/downloads/{citation}.pdf"}}],
+        }
+        r = search_technical_reports(citation_id=citation)
+        row, = r["results"]
+        self.assertTrue(row["pdf_catalogued"])
+        self.assertEqual(row["report_number"], "NASA-SP-214")
+        self.assertEqual(row["source_url"], "https://ntrs.nasa.gov/citations/" + citation)
+        self.assertNotIn("downloads", row)
+        self.assertIn("did not retrieve PDF bytes", r["warnings"][0])
+        self.upstream.return_value["downloads"][0]["links"]["original"] = "https://other.invalid/report.pdf"
+        self.assertFalse(search_technical_reports(citation_id=citation)["results"][0]["pdf_catalogued"])
+        self.upstream.return_value["copyright"]["containsThirdPartyMaterial"] = True
+        self.assertEqual(search_technical_reports(citation_id=citation)["status"], "rights_restricted")
+        self.upstream.return_value["id"] = 123
+        self.assertEqual(search_technical_reports(citation_id=citation)["status"], "error")
+
+    def test_exact_ntrs_rejects_arbitrary_requests(self):
+        for opts in ({"citation_id": "../downloads"}, {"citation_id": "19700000726", "query": "Moon"},
+                     {"citation_id": "19700000726", "offset": 5}):
+            with self.assertRaises(ValueError):
+                search_technical_reports(**opts)
+        self.upstream.assert_not_called()
 
 
 if __name__ == "__main__":
