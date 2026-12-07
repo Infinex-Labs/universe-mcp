@@ -11,6 +11,13 @@ from core import UpstreamError, http_bytes, remember, result, upstream_result
 SOURCE = "jaxa_gportal"
 DOCS = "https://eolp.jaxa.jp/webapi/references/csw.html"
 PORTAL = "https://www.gportal.jaxa.jp/gpr/?lang=en"
+# Fixed, provider-verified citation; never construct links from arbitrary CSW fields.
+REFERENCES = {
+    "ADEOS_OCTS_L2_RTC_SST": (
+        "10.57746/EO.01gs73ap5hwekq1tbqc58m3k41",
+        "https://eolp.jaxa.jp/ADEOS_OCTS_L2_RTC_SST.html",
+    ),
+}
 ENDPOINT = "https://gpwos1.jaxa.jp/examind/api/WS/csw/preview/opensearch"
 CSW3 = "{http://www.opengis.net/cat/csw/3.0}"
 CSW2 = "{http://www.opengis.net/cat/csw/2.0.2}"
@@ -64,6 +71,8 @@ def search_jaxa_collections(query: str, limit: int = 5, start_position: int = 1)
                "product_id":identity,"dataset_id":identity,"title":title,
                "metadata_modified":clean_text(record.findtext(DCT+"modified"),64),
                "source_url":response_url,"portal_url":PORTAL,"access":"public_metadata_only"}
+        if identity in REFERENCES:
+            row["doi"], row["citation_url"] = REFERENCES[identity]
         row["record_id"] = remember(SOURCE, identity, row)
         rows.append(row)
     after = nonnegative(matches.get("nextRecord"))

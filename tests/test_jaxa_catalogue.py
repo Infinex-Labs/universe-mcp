@@ -27,10 +27,19 @@ class TestJaxaCatalogue(unittest.TestCase):
         self.assertEqual(answer["results"][0]["product_kind"], "collection_metadata")
         self.assertEqual(answer["results"][0]["title"], "Sea Surface Temperature")
         self.assertEqual(answer["results"][0]["metadata_modified"], "2023-02-14T00:00:00Z")
+        self.assertEqual(answer["results"][0]["doi"], "10.57746/EO.01gs73ap5hwekq1tbqc58m3k41")
+        self.assertEqual(answer["results"][0]["citation_url"], "https://eolp.jaxa.jp/ADEOS_OCTS_L2_RTC_SST.html")
         self.assertNotIn("external.invalid", json.dumps(answer))
         self.assertEqual(query.call_args.args[0], ENDPOINT)
         self.assertEqual(query.call_args.kwargs["params"]["startPosition"], 1)
         self.assertEqual(query.call_args.kwargs["params"]["maxRecords"], 2)
+
+    @patch("jaxa_catalogue.remember", return_value="jaxa:test")
+    @patch("jaxa_catalogue.http_bytes", return_value=FIXTURE.replace(b"RTC_SST", b"RTC_OTHER"))
+    def test_unknown_collection_has_no_curated_citation(self, query, remember):
+        answer = search_jaxa_collections("sst")
+        self.assertNotIn("doi", answer["results"][0])
+        self.assertNotIn("citation_url", answer["results"][0])
 
     @patch("jaxa_catalogue.http_bytes")
     def test_wrong_schema_unsafe_xml_and_outage_are_distinct(self, query):
