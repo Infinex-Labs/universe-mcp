@@ -283,6 +283,10 @@ def get_archive_access(source:Literal["usgs_earthexplorer","isro_bhoonidhi","jax
                       source_url="https://www.cosmos.esa.int/web/esdc/esasky-programmatic-access",
                       warnings=["Public ESASky is in scope. A representative observation query from the current environment remains unverified."])
     d=provider_access(source,operation)
+    if source=="isro_bhoonidhi":
+        d["portal_url"]="https://bhoonidhi.nrsc.gov.in/bhoonidhi/home.html"
+        d["terms_url"]="https://bhoonidhi.nrsc.gov.in/bhoonidhi/htmls/TnC.html"
+        d["warnings"]=["A Bhoonidhi account is separate from product approval and reuse permission. Use the provider portal; do not paste credentials here."]
     state=d.pop("status")
     if state=="no_user_credential_required" and d.get("adapter_state")!="implemented_public":state="source_verification_pending"
     return result(state,**d)
