@@ -278,9 +278,12 @@
       "note": "Named GW150914 detector HDF5 release only (CC BY 4.0). Raw files remain at the archive. Event metadata alone is not strain access."
     },
     "icecube": {
-      "status": "pending",
-      "partial_evidence": "docs/icecube-release-metadata.md (two named Dataverse versions and distinct original file metadata); test_reports/live-icecube-candidates.jsonl (HEASARC candidate rows).",
-      "note": "The two overlapping named Dataverse releases are CC0; the original file route redirects and was not followed. No original event CSV bytes, raw detector files or live expiry checked. HEASARC reconstructs a separate 2008–18 mirror; do not conflate it with DR2."
+      "status": "tested",
+      "tested_at": "2026-12-07",
+      "query_evidence": "tests/live_icecube_originals.py verifies exact published IceTracks DR2 3.1 and 2008–2018 2.0 Dataverse records and events-directory IDs over local MCP.",
+      "representative_asset_evidence": "tests/live_icecube_originals.py verifies both origin IC40_exp.csv files, independent byte sizes and SHA-256, column identities, 36900 candidate rows in each, and 36506 exactly shared distinct science-field tuples.",
+      "rights_evidence": "https://doi.org/10.7910/DVN/MMIIZA ; https://doi.org/10.7910/DVN/VKL316 ; https://icecube.wisc.edu/science/data-releases/",
+      "note": "Only those exact CC0 snapshots. Metadata exposes stable citation and release-specific checksum; no original bytes, locators or raw detector traces served. Do not combine overlapping samples or infer sources from catalogue rows."
     },
     "breakthrough_listen": {
       "status": "tested",

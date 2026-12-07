@@ -24,6 +24,12 @@ _ICE_RELEASE = {
     "dr2": ("10.7910/DVN/MMIIZA", 13597946, 2008, 2022),
     "point_source_2008_2018": ("10.7910/DVN/VKL316", 10218360, 2008, 2018),
 }
+# The digests are snapshots from tests/live_icecube_originals.py, not a
+# claim that the read-only metadata tool downloaded or hashed the event file.
+_ICE_ORIGINALS = {
+    (13597946, "3.1", 4834042): "41524be76468a445266c295494d2fcc48319b0c7d75cf3ef959d49f25e716cf0",
+    (10218360, "2.0", 3763900): "23d633925cb22cccb9530376b1de51ccd3fa2696fc49c1955bc8a9dafef035a0",
+}
 _OSDR="https://osdr.nasa.gov/geode-py/ws/api/mission/"
 _TAP={
  "gaia_dr3":{"source":"gaia","endpoint":"https://gea.esac.esa.int/tap-server/tap/sync",
@@ -338,14 +344,20 @@ def search_particle_observations(provider:Literal["icecube","pierre_auger"]="ice
             or type(native.get("originalFileSize")) is not int or not 1 <= native["originalFileSize"] <= 10_000_000
             or type(last.get("versionNumber")) is not int or type(last.get("versionMinorNumber")) is not int):
             raise ValueError("Unexpected original event-file description")
+        version = f'{last["versionNumber"]}.{last["versionMinorNumber"]}'
+        size = native["originalFileSize"]
+        event_file = {"directory":"events","season":"IC40","file_id":file_id,
+                      "original_filename":"IC40_exp.csv","original_size":size,
+                      "deposited_representation":"IC40_exp.tab","catalogue_checksum":checksum["value"],
+                      "catalogue_checksum_type":"MD5","original_verified":False,
+                      "landing_url":f"https://dataverse.harvard.edu/file.xhtml?fileId={file_id}"}
+        reference = _ICE_ORIGINALS.get((file_id, version, size))
+        if reference:
+            event_file["verified_snapshot"] = {"sha256": reference, "bytes": size, "event_rows": 36900,
+                                               "scope": "known original file, not a live download"}
         row=_record(provider,"doi:"+doi,source_url="https://doi.org/"+doi,title=title,
-                    release_version=f'{last["versionNumber"]}.{last["versionMinorNumber"]}',
-                    licence="CC0-1.0",coverage_years=[first_year,last_year],access="public_release_metadata",
-                    event_file={"directory":"events","season":"IC40","file_id":file_id,
-                                "original_filename":"IC40_exp.csv","original_size":native["originalFileSize"],
-                                "deposited_representation":"IC40_exp.tab","catalogue_checksum":checksum["value"],
-                                "catalogue_checksum_type":"MD5","original_verified":False,
-                                "landing_url":f"https://dataverse.harvard.edu/file.xhtml?fileId={file_id}"})
+                    release_version=version,licence="CC0-1.0",coverage_years=[first_year,last_year],
+                    access="public_release_metadata",event_file=event_file)
         return _rows(provider,[row],warnings=["Versioned release metadata, not an original file or live event feed.",
                          "The two releases overlap. Do not combine their event samples."])
     except UpstreamError as e:return upstream_result(e,provider)
