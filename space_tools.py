@@ -21,7 +21,9 @@ SBDB = "https://ssd-api.jpl.nasa.gov/sbdb.api"
 SBQ = "https://ssd-api.jpl.nasa.gov/sbdb_query.api"
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
 LL2 = "https://ll.thespacedevs.com/2.3.0"
-NTRS = "https://ntrs.nasa.gov/api/citations/search"
+NTRS_BASE = "https://ntrs.nasa.gov"
+NTRS = NTRS_BASE + "/api/citations/search"
+NTRS_APOLLO_SCIENCE = "19700000726"
 JPL_LOCK = Lock()
 BODIES = {"mercury": "199", "venus": "299", "moon": "301", "mars": "499", "jupiter": "599",
           "saturn": "699", "uranus": "799", "neptune": "899", "pluto": "999", "sun": "10"}
@@ -418,10 +420,45 @@ def search_launches(name: str = "", period: Literal["past", "upcoming", "all"] =
     return _launch_list(path, "launch", name, limit, offset)
 
 
-def search_technical_reports(query: str, limit: int = 5, offset: int = 0) -> dict[str, Any]:
-    """Search public NASA NTRS civilian research report metadata, with authoritative landing links."""
+def _ntrs_lunar_report():
+    native_id = NTRS_APOLLO_SCIENCE
+    landing = f"{NTRS_BASE}/citations/{native_id}"
+    raw = http_json(f"{NTRS_BASE}/api/citations/{native_id}")
+    if str(raw.get("id")) != native_id or "NASA-SP-214" not in (raw.get("otherReportNumbers") or []):
+        raise ValueError("Expected the exact NTRS lunar science report")
+    rights = raw.get("copyright") or {}
+    if (raw.get("distribution") != "PUBLIC" or raw.get("disseminated") != "DOCUMENT_AND_METADATA"
+        or rights.get("determinationType") != "GOV_PUBLIC_USE_PERMITTED"
+        or rights.get("containsThirdPartyMaterial") is not False):
+        return result("rights_restricted", source="nasa_ntrs", source_url=landing, results=[],
+                      warnings=["The exact citation does not confirm public-use clearance for this PDF."])
+    expected = f"/api/citations/{native_id}/downloads/{native_id}.pdf"
+    entries = raw.get("downloads") or []
+    pdf_available = any(x.get("name") == native_id + ".pdf" and x.get("draft") is False
+                        and x.get("mimetype") == "application/pdf"
+                        and (x.get("links") or {}).get("original") == expected for x in entries)
+    pubs = raw.get("publications") or []
+    metadata = _record("nasa_ntrs", native_id, landing, title=raw.get("title"),
+                       document_type=raw.get("stiType"), distribution="PUBLIC",
+                       published_at=pubs[0].get("publicationDate") if pubs else None,
+                       report_number="NASA-SP-214", copyright_status="GOV_PUBLIC_USE_PERMITTED",
+                       pdf_catalogued=pdf_available, credit="NASA Technical Reports Server")
+    return _response("nasa_ntrs", [metadata],
+                     warnings=["Use the NASA citation page to open the document. The MCP did not retrieve PDF bytes."])
+
+
+def search_technical_reports(query: str = "", limit: int = 5, offset: int = 0,
+                             citation_id: str | None = None) -> dict[str, Any]:
+    """Search public civilian NASA NTRS reports, or resolve the verified lunar science citation 19700000726."""
     _bounded(limit, offset)
     query = _text(query, 160)
+    if citation_id is not None:
+        if citation_id != NTRS_APOLLO_SCIENCE or query or offset:
+            raise ValueError("Exact citation mode currently supports 19700000726 without a query or offset")
+        try:
+            return _ntrs_lunar_report()
+        except (UpstreamError, KeyError, TypeError, AttributeError, ValueError) as exc:
+            return _error("nasa_ntrs", exc)
     if not query or WEAPON_TERMS.search(query):
         raise ValueError("Supply a civilian scientific or engineering topic")
     if offset % limit:
@@ -441,7 +478,7 @@ def search_technical_reports(query: str, limit: int = 5, offset: int = 0) -> dic
             rows.append(_record("nasa_ntrs", native_id, f"https://ntrs.nasa.gov/citations/{native_id}",
                                 title=title, document_type=x.get("stiType"),
                                 published_at=x.get("publicationDate") or (x.get("publication") or {}).get("publicationDate"),
-                                copyright=copyright_status))
+                                copyright=copyright_status, distribution=x.get("distribution")))
         count = int((raw.get("stats") or {}).get("total") or 0)
         continuation = offset + limit if offset+limit < min(count, 501) else None
         return _response("nasa_ntrs", rows, continuation,

@@ -126,6 +126,38 @@ $$EOE
         self.assertEqual([x["product_id"] for x in r["results"]], ["321"])
         self.assertNotIn("downloads", r["results"][0])
 
+    def test_exact_ntrs_lunar_citation_only_exposes_public_catalogue(self):
+        citation = "19700000726"
+        self.upstream.return_value = {
+            "id": 19700000726, "title": "Apollo 11 - Preliminary science report",
+            "otherReportNumbers": ["NASA-SP-214"], "distribution": "PUBLIC",
+            "disseminated": "DOCUMENT_AND_METADATA",
+            "copyright": {"determinationType": "GOV_PUBLIC_USE_PERMITTED",
+                          "containsThirdPartyMaterial": False},
+            "downloads": [{"name": citation + ".pdf", "draft": False, "mimetype": "application/pdf",
+                           "links": {"original": f"/api/citations/{citation}/downloads/{citation}.pdf"}}],
+        }
+        r = search_technical_reports(citation_id=citation)
+        row, = r["results"]
+        self.assertTrue(row["pdf_catalogued"])
+        self.assertEqual(row["report_number"], "NASA-SP-214")
+        self.assertEqual(row["source_url"], "https://ntrs.nasa.gov/citations/" + citation)
+        self.assertNotIn("downloads", row)
+        self.assertIn("did not retrieve PDF bytes", r["warnings"][0])
+        self.upstream.return_value["downloads"][0]["links"]["original"] = "https://other.invalid/report.pdf"
+        self.assertFalse(search_technical_reports(citation_id=citation)["results"][0]["pdf_catalogued"])
+        self.upstream.return_value["copyright"]["containsThirdPartyMaterial"] = True
+        self.assertEqual(search_technical_reports(citation_id=citation)["status"], "rights_restricted")
+        self.upstream.return_value["id"] = 123
+        self.assertEqual(search_technical_reports(citation_id=citation)["status"], "error")
+
+    def test_exact_ntrs_rejects_arbitrary_requests(self):
+        for opts in ({"citation_id": "../downloads"}, {"citation_id": "19700000726", "query": "Moon"},
+                     {"citation_id": "19700000726", "offset": 5}):
+            with self.assertRaises(ValueError):
+                search_technical_reports(**opts)
+        self.upstream.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

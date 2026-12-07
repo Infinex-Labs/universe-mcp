@@ -245,7 +245,10 @@
       "status": "pending"
     },
     "nasa_ntrs": {
-      "status": "pending"
+      "status": "pending",
+      "partial_evidence": "docs/ntrs-lunar-verification.md: official public NTRS search and exact NASA-SP-214 record rights, PDF listing, and local MCP lookup match.",
+      "rights_evidence": "https://ntrs.nasa.gov/citations/19700000726",
+      "note": "Exact NTRS catalogue metadata verified. The individual NASA report is labelled US government work with public use permitted. The original PDF bytes and live expiration have not been verified; signed download links are never returned. No general NTRS rights claimed."
     },
     "arxiv": {
       "status": "pending"
