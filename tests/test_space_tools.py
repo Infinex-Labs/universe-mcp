@@ -1,3 +1,4 @@
+import json
 import unittest
 from datetime import date
 from unittest.mock import patch
@@ -80,11 +81,13 @@ class SpaceToolsTests(unittest.TestCase):
             self.assertEqual(get_solar_activity(DAY, DAY)["status"], "error")
 
     def test_noaa_observation_status(self):
-        self.upstream.return_value = [{"time_tag":"2024-05-10T00:00:00", "kp":3, "observed":"observed"},
-                                      {"time_tag":"2024-05-10T03:00:00", "kp":4, "observed":"predicted"}]
-        row = get_space_weather("predicted")["results"][0]
+        fixture = [{"time_tag":"2024-05-10T00:00:00", "kp":3, "observed":"observed", "noaa_scale":None},
+                   {"time_tag":"2024-05-10T03:00:00", "kp":4, "observed":"predicted", "noaa_scale":None}]
+        with patch("space_tools.http_bytes", return_value=json.dumps(fixture).encode()):
+            row, = get_space_weather("predicted")["results"]
         self.assertIsNone(row["observed_at"])
         self.assertEqual(row["observation_type"], "predicted")
+        self.assertEqual(row["valid_at"], "2024-05-10T03:00:00Z")
 
     def test_jpl_date_table(self):
         self.upstream.return_value = {"result":"""
