@@ -39,3 +39,25 @@ class NasaCkanTest(unittest.TestCase):
         self.assertIsNone(search_nasa_datasets(query="science", limit=1, offset=2)["next_offset"])
         self.read.return_value["result"]["count"] = True
         self.assertEqual(search_nasa_datasets(query="science")["status"], "unexpected_response")
+
+    def test_pinned_cone_resource_is_link_only_and_ignores_unrecognized_urls(self):
+        from archive_tools import _NASA_UZC_CONE, _NASA_UZC_ID, _NASA_UZC_RESOURCE
+        resource = {"id": _NASA_UZC_RESOURCE, "url": _NASA_UZC_CONE + "?showoffsets&table=uzc&"}
+        self.item.update(id=_NASA_UZC_ID, name="updated-zwicky-catalog", license_id="other-license-specified",
+                         extras=[{"key": "identifier", "value": "ivo://nasa.heasarc/uzc"},
+                                 {"key": "accessLevel", "value": "public"},
+                                 {"key": "license", "value": "https://www.usa.gov/government-works"}],
+                         resources=[resource, {"url": "https://untrusted.invalid/"}])
+        row, = search_nasa_datasets(dataset_id=_NASA_UZC_ID)["results"]
+        self.assertEqual(row["catalogue_rights"], "review_provider_terms")
+        self.assertEqual(row["science_route"]["kind"], "parameterized_cone_service")
+        self.assertIn("SR=0.005", row["science_route"]["example_url"])
+        self.assertNotIn("untrusted", str(row))
+        self.read.assert_called_once()
+        resource["url"] += "additional_parameter=x"
+        row, = search_nasa_datasets(dataset_id=_NASA_UZC_ID)["results"]
+        self.assertNotIn("science_route", row)
+        resource["url"] = _NASA_UZC_CONE + "?showoffsets&table=uzc&"
+        self.item["extras"].append({"key": "accessLevel", "value": "restricted"})
+        row, = search_nasa_datasets(dataset_id=_NASA_UZC_ID)["results"]
+        self.assertNotIn("science_route", row)
