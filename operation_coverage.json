@@ -131,8 +131,9 @@
   },
   "data_nasa_gov": {
     "tool": "search_nasa_datasets",
-    "coverage": "Public NASA catalogue through CKAN; source licensing preserved",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "Public CKAN search and exact catalogue metadata, native rights identifiers and bounded pagination. No original bits or temporary links returned.",
+    "stage": "implemented_or_link_out_subset",
+    "fixture": "docs/nasa-ckan-rights-verification.md"
   },
   "nasa_pds": {
     "tool": "get_planetary_data",

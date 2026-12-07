@@ -30,23 +30,68 @@ def _save(src,key,**data):
 def _index(limit,offset=0):
     if not 1<=limit<=20 or not 0<=offset<=300:raise ValueError("Use limit 1–20 and offset 0–300")
 
-def search_nasa_datasets(query:str,limit:int=5,offset:int=0)->dict[str,Any]:
-    """Search NASA's open-data catalogue; review each result's published license."""
+NASA_CKAN = "https://data.nasa.gov/api/3/action/"
+NASA_CKAN_SLUG = re.compile(r"[a-z0-9][a-z0-9_-]{1,99}")
+NASA_CKAN_UUID = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
+
+
+def _nasa_dataset_row(item):
+    src = "data_nasa_gov"
+    name, native_id = item.get("name"), item.get("id")
+    if (not isinstance(name, str) or not NASA_CKAN_SLUG.fullmatch(name)
+        or not isinstance(native_id, str) or not NASA_CKAN_UUID.fullmatch(native_id)):
+        raise ValueError("Invalid NASA catalogue record identity")
+    license_id = item.get("license_id")
+    if license_id in (None, "", "notspecified"):
+        rights = "not_specified_by_catalogue"
+    elif license_id in ("cc-zero", "us-pd"):
+        rights = "public_domain_labelled_by_catalogue"
+    else:
+        rights = "review_provider_terms"
+    resources = item.get("resources", [])
+    if not isinstance(resources, list):
+        raise ValueError("Expected a NASA catalogue resource list")
+    return _save(src, native_id, title=item.get("title"),
+                 license=item.get("license_title"), license_id=license_id, catalogue_rights=rights,
+                 catalog_open=item.get("isopen"), catalog_asset_count=len(resources),
+                 published_at=item.get("metadata_created"),
+                 source_url="https://data.nasa.gov/dataset/" + name)
+
+
+def search_nasa_datasets(query:str="",limit:int=5,offset:int=0,dataset_id:str|None=None)->dict[str,Any]:
+    """Search NASA catalogue metadata or resolve its exact slug/UUID; no dataset downloads."""
     _index(limit,offset)
+    src="data_nasa_gov"
+    warnings=["Catalogue metadata only. Review individual assets and reuse terms on the source page."]
+    if dataset_id is not None:
+        if query or offset or not NASA_CKAN_SLUG.fullmatch(dataset_id):
+            raise ValueError("Supply one exact NASA catalogue slug or UUID, without query or offset")
+        try:
+            value=http_json(NASA_CKAN+"package_show",params={"id":dataset_id},cap=500_000)
+            if value.get("success") is not True:
+                return result("unexpected_response",source=src,results=[])
+            item=value["result"]
+            if dataset_id not in (item.get("name"),item.get("id")):
+                raise ValueError("Exact NASA catalogue identity mismatch")
+            return _rows(src,[_nasa_dataset_row(item)],warnings=warnings)
+        except UpstreamError as e:return upstream_result(e,src)
+        except (KeyError, TypeError, ValueError, AttributeError):
+            return result("unexpected_response",source=src,results=[])
     if not 2<=len(query.strip())<=80 or any(not(c.isalnum() or c in " -_/") for c in query):
         raise ValueError("Use alphanumeric catalogue keywords")
-    src="data_nasa_gov"
     try:
-        value=http_json("https://data.nasa.gov/api/3/action/package_search",params={"q":query.strip(),"rows":limit,"start":offset},cap=1_500_000)
-        if not value.get("success"):return result("unexpected_response",source=src,results=[])
-        records=[]
-        for item in value["result"]["results"][:limit]:
-            if not item.get("id"):continue
-            records.append(_save(src,item["id"],title=item.get("title"),license=item.get("license_title"),
-                catalog_open=item.get("isopen"),published_at=item.get("metadata_created"),
-                source_url="https://data.nasa.gov/dataset/"+quote(item.get("name") or item["id"],safe="")))
-        return _rows(src,records,next_offset=offset+limit if len(records)==limit else None)
+        value=http_json(NASA_CKAN+"package_search",params={"q":query.strip(),"rows":limit,"start":offset},cap=1_500_000)
+        if value.get("success") is not True:return result("unexpected_response",source=src,results=[])
+        catalogue=value["result"]
+        count=catalogue["count"]
+        if type(count) is not int or count < 0 or not isinstance(catalogue["results"],list):
+            raise ValueError("Invalid NASA catalogue page")
+        records=[_nasa_dataset_row(item) for item in catalogue["results"][:limit]]
+        return _rows(src,records,next_offset=offset+limit if offset+limit < min(count,301) else None,
+                     warnings=warnings)
     except UpstreamError as e:return upstream_result(e,src)
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return result("unexpected_response",source=src,results=[])
 
 def search_vizier(ra_deg:float,dec_deg:float,radius_arcsec:float=10,limit:int=5,
                   gaia_use:Literal["link_only","noncommercial_research"]="link_only")->dict[str,Any]:

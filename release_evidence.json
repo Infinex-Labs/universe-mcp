@@ -116,7 +116,9 @@
       "note": "Only the named NASA historical film scan is verified. Credit NASA and Neil Armstrong; no implied endorsement, commercial likeness rights, APOD history, original data for other images, calibrated measurements or general content rehosting claimed."
     },
     "data_nasa_gov": {
-      "status": "pending"
+      "status": "pending",
+      "partial_evidence": "docs/nasa-ckan-rights-verification.md: local MCP exact LADEE, Meteorite Landings and NASA GEOS historical plume records and source licence labels.",
+      "note": "Metadata verified. NASA-labelled CC0 plume CSV route requires a redirect and the unsigned direct asset denied access. No original files or real signed expiry claimed. The Meteorite Landings catalogue does not specify rights."
     },
     "nasa_pds": {
       "status": "tested",
