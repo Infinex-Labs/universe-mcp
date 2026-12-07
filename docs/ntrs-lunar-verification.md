@@ -23,9 +23,25 @@ experiment page and the glossary; then it records the file hash and
 deletes the temporary file. Install Poppler's `pdfinfo` and `pdftotext`
 to run the scan check.
 
-**The LPI scan is not the original NTRS file.** The original NTRS
-download URL returned a redirect in this environment and was not
-followed. The NTRS bytes and a real signed-link expiry are still
-unverified. The server does not fetch or bundle either PDF. Credit NASA
-for the report and LPI for access to the scan. Do not infer clearance for
-any other report or for redistribution of archive scans.
+**The LPI scan is not the original NTRS file.** The separate opt-in
+`python tests/live_ntrs_lunar_expiry.py` check validates the original PDF
+offered by the public NASA citation, through its temporary one-object
+redirect. The verified NASA file has 213 pages, is 32,131,355 bytes, and
+has SHA-256 `99b1984f2e0e66682d2a33331f39915447e89032055683d283620c52b2f9fdcb`.
+The report number, title and lunar sample contents were checked in the
+original; the 193-page LPI copy has a different hash.
+
+On 2026-12-07, a 16-byte range against the original locator first
+returned HTTP 206. The same range and locator returned HTTP 403 with
+the object store's explicit expiry message after the advertised
+expiration. Resolving a fresh locator from the same NASA citation
+returned HTTP 206 and the identical bytes for the same object. See
+[AWS signed URL expiration](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html).
+This is one public report's transport check, not a test of signed
+access to account-protected archives.
+
+The test keeps the temporary download locator in memory and never
+returns or records it. The MCP server itself still only returns stable
+citation links and does not fetch or bundle either PDF. Credit NASA for
+the report and LPI for the separate scan. Do not infer clearance for
+other reports, other files, or redistribution of archive scans.
