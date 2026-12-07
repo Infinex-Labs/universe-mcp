@@ -25,7 +25,7 @@ HOSTS=frozenset({urlsplit(r["url"]).hostname for r in read_registry() if r["url"
  "cmr.earthdata.nasa.gov","gibs.earthdata.nasa.gov","api.daac.asf.alaska.edu","ssd-api.jpl.nasa.gov",
  "ssd.jpl.nasa.gov","stac.astrogeology.usgs.gov","astrogeo-ard.s3-us-west-2.amazonaws.com","pds.mcp.nasa.gov","pds.nasa.gov","pds-geosciences.wustl.edu",
  "ccmc.gsfc.nasa.gov","services.swpc.noaa.gov","ll.thespacedevs.com","ntrs.nasa.gov",
- "api.crossref.org","api.datacite.org","images-api.nasa.gov","api.helioviewer.org","data.nasa.gov","export.arxiv.org","gwosc.org","www.gw-openscience.org","dataverse.harvard.edu",
+ "api.crossref.org","api.datacite.org","images-api.nasa.gov","images-assets.nasa.gov","api.helioviewer.org","data.nasa.gov","export.arxiv.org","gwosc.org","www.gw-openscience.org","dataverse.harvard.edu",
  "opendata.auger.org","osdr.nasa.gov","e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com",
  "e84-earth-search-sentinel-data.s3.amazonaws.com","s3.us-west-2.amazonaws.com","trek.nasa.gov",
  "lambda.gsfc.nasa.gov","archive.eso.org","cdaweb.gsfc.nasa.gov",

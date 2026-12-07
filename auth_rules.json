@@ -488,6 +488,20 @@
           "The replacement APOD latest feed was anonymous; image reuse rights and historical date semantics are separate."
         ]
       },
+      "image_library_as11": {
+        "search": [
+          "none",
+          null,
+          "https://api.nasa.gov/",
+          "Anonymous exact NASA Image and Video Library record AS11-40-5903."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://api.nasa.gov/",
+          "Public original NASA JPEG checked via a bounded fetch. Credit NASA and follow the media guidelines."
+        ]
+      },
       "api_nasa_gov": {
         "search": [
           "api_key",
