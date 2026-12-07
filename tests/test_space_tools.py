@@ -122,12 +122,16 @@ $$EOE
         self.assertEqual(search_asteroids("Ceres", near_earth_only=True)["status"], "empty")
 
     def test_launch_filter_and_pagination(self):
+        uuid = "d0fa4bb2-80ea-4808-af08-7785dde53bf6"
         self.upstream.return_value = {"results":[{"id":"a","name":"NROL-9"},
-                                                   {"id":"b","name":"Apollo","mission":{"type":"Human Exploration","description":"civilian mission"}}],
+                                                   {"id":"bad/url","name":"Other"},
+                                                   {"id":uuid,"url":"https://do-not-follow.example",
+                                                    "name":"Webb","mission":{"type":"Astrophysics","description":"civilian mission"}}],
                                       "next":"https://do-not-follow.example"}
-        r = search_launches(limit=2)
-        self.assertEqual([x["product_id"] for x in r["results"]], ["b"])
-        self.assertEqual(r["next_cursor"], 2)
+        r = search_launches(limit=3)
+        self.assertEqual([x["product_id"] for x in r["results"]], [uuid])
+        self.assertEqual(r["results"][0]["source_url"], "https://ll.thespacedevs.com/2.3.0/launches/"+uuid+"/")
+        self.assertEqual(r["next_cursor"], 3)
         self.assertNotIn("description", r["results"][0])
         self.assertNotIn("offset", self.upstream.call_args.kwargs["params"])
 

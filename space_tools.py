@@ -21,6 +21,7 @@ SBDB = "https://ssd-api.jpl.nasa.gov/sbdb.api"
 SBQ = "https://ssd-api.jpl.nasa.gov/sbdb_query.api"
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
 LL2 = "https://ll.thespacedevs.com/2.3.0"
+LL2_LAUNCH_ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", re.ASCII)
 NTRS_BASE = "https://ntrs.nasa.gov"
 NTRS = NTRS_BASE + "/api/citations/search"
 NTRS_APOLLO_SCIENCE = "19700000726"
@@ -427,7 +428,15 @@ def _launch_list(path, kind, name, limit, offset, params=None):
             if WEAPON_TERMS.search(" ".join((source_name, str(mission.get("name") or ""), str(desc)))):
                 continue
             native_id = x["id"]
-            row = _record("launch_library", native_id, url + quote(str(native_id), safe="") + "/",
+            if kind == "launch":
+                if not isinstance(native_id, str) or not LL2_LAUNCH_ID.fullmatch(native_id):
+                    continue
+                # List routes (previous/upcoming) are not canonical detail routes.
+                # Build the citation from the validated ID, not an upstream URL.
+                canonical = LL2 + "/launches/" + native_id + "/"
+            else:
+                canonical = url + quote(str(native_id), safe="") + "/"
+            row = _record("launch_library", native_id, canonical,
                           record_type=kind, name=source_name,
                           mission_name=mission.get("name"), mission_type=mission.get("type"),
                           time=x.get("net") or x.get("start"), end_time=x.get("end"),
