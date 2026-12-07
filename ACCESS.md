@@ -41,7 +41,7 @@ Every one of the 46 source targets in the PRD is in registry.tsv. “Response ve
 | SDO | Public AIA 335 Å [Helioviewer browse JP2](https://api.helioviewer.org/docs/v2/api/api_groups/jpeg2000.html) and exact stored header. Follow [NASA SDO browse-use conditions](https://sdo.gsfc.nasa.gov/data/rules.php) and credit NASA/SDO. No calibrated JSOC FITS export. |
 | SPDF | CDAWeb HAPI/REST; verify dataset variables, units, and bounded science samples. |
 | GWOSC | Public event and strain endpoints; honor pacing and attribution. Event metadata doesn't verify strain or waveform analysis. |
-| IceCube | Historical 2008–18 reconstructed track rows via HEASARC (live), separate from DR2 release metadata. No raw detector files or alerts; rights are per release. |
+| IceCube | Historical 2008–18 reconstructed track rows via HEASARC and [two exact release metadata records](docs/icecube-release-metadata.md). Do not combine overlapping releases; no raw detector files or alerts. |
 | Breakthrough Listen | Released FRB 121102 Table 2 CSV verified under CC BY 4.0 with attribution. General search and large filterbank products remain link-out and have separate rights. |
 | NASA OSDR | Public mission/study metadata only in this prototype; restricted datasets excluded. |
 | NASA NTRS | [Public civilian search and exact NASA-SP-214 citation](docs/ntrs-lunar-verification.md). Use NASA’s citation page for the listed original; no PDF bytes or signed links returned. Rights vary by report. |
