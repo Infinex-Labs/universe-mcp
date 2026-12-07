@@ -40,7 +40,11 @@
       "status": "pending"
     },
     "nasa_firms": {
-      "status": "pending"
+      "status": "account_restricted",
+      "reviewed_at": "2026-12-07",
+      "restriction_evidence": "https://firms.modaps.eosdis.nasa.gov/api/area/ ; https://firms.modaps.eosdis.nasa.gov/api/map_key/ ; docs/firms-area-access.md ; tests/live_firms_area_access.py",
+      "supported_fallback": "Link to the public FIRMS Fire Map for visual exploration only. Separately link to the older archive request portal, where Earthdata or emailed-code authentication is required.",
+      "note": "Scoped to the VIIRS NOAA-20 NRT Area CSV route. Dated request with public invalid placeholder returned HTTP 400 Invalid MAP_KEY. No configured key or detection rows tested; this is not a restriction claim about every FIRMS product."
     },
     "noaa_ncei": {
       "status": "tested",

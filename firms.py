@@ -5,6 +5,7 @@ import math
 import os
 import re
 from datetime import date
+from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener
 
@@ -74,6 +75,14 @@ def get_hotspots(west: float, south: float, east: float, north: float,
                 "warnings":["Near-real-time satellite hotspot detections are not independent confirmation of a fire. Acquisition time is UTC."]}
     except HTTPError as err:
         with err:
+            if err.code==400 and err.fp is not None:
+                try:
+                    reason = err.read(129)
+                    invalid_key = len(reason) <= 128 and reason.strip() == b"Invalid MAP_KEY."
+                except (URLError, OSError, HTTPException):
+                    invalid_key = False
+                if invalid_key:
+                    return credential_problem("invalid_credential")
             if err.code==401: return credential_problem("invalid_credential")
             if err.code==403: return credential_problem("access_denied")
             if err.code==429: return credential_problem("rate_limited")

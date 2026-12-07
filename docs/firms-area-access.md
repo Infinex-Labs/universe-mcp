@@ -1,0 +1,7 @@
+# NASA FIRMS Area CSV access
+
+Universe MCP's `search_active_fires` uses the [NASA FIRMS Area CSV API](https://firms.modaps.eosdis.nasa.gov/api/area/) for a bounded VIIRS NOAA-20 near-real-time hotspot query. NASA documents a MAP_KEY for both latest and explicit-date requests. Create a [MAP_KEY](https://firms.modaps.eosdis.nasa.gov/api/map_key/) with NASA and set `UNIVERSE_FIRMS_MAP_KEY` in the local MCP server environment, not in chat or a tracked file. Without it, the tool reports `credential_required` before making any request.
+
+The live access check used the literal, intentionally invalid placeholder on a one-day July 2024 query near Sacramento. NASA returned HTTP 400 with `Invalid MAP_KEY.` This verifies the access boundary, not successful retrieval. No actual key was used, and no detection rows were read. A separate unit test covers mapping that exact response to `invalid_credential` without exposing the request URL or interpreting unrelated 400 errors as credential failures.
+
+The [FIRMS Fire Map](https://firms.modaps.eosdis.nasa.gov/map/) is available for interactive viewing; loading it does not verify availability of a particular historical scene or downloadable data. The [Archive Download portal](https://firms.modaps.eosdis.nasa.gov/download/) requires Earthdata Login or an emailed code for archive requests. Neither portal is an anonymous substitute for the Area CSV API.
