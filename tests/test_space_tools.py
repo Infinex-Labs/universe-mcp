@@ -90,7 +90,11 @@ class SpaceToolsTests(unittest.TestCase):
         self.assertEqual(row["valid_at"], "2024-05-10T03:00:00Z")
 
     def test_jpl_date_table(self):
-        self.upstream.return_value = {"result":"""
+        self.upstream.return_value = {"signature":{"source":"NASA/JPL Horizons API","version":"1.2"},
+                                      "result":"""
+Target body name: Mars (499) {source: mar099}
+Center body name: Earth (399) {source: DE441}
+Center-site name: GEOCENTRIC
 Date__(UT)__HR:MN, , , R.A._(a-app), DEC_(a-app),
 $$SOE
 2024-May-10 00:00, , , 7.09591, 1.70224,
@@ -100,6 +104,13 @@ $$EOE
         r = get_ephemeris("Mars", DAY, DAY)
         self.assertEqual(r["results"], [{"valid_at":"2024-May-10 00:00", "ra_deg":7.09591, "dec_deg":1.70224}])
         self.assertEqual(self.upstream.call_args.kwargs["params"]["CENTER"], "'500@399'")
+        self.assertEqual(self.upstream.call_args.kwargs["params"]["CAL_TYPE"], "GREGORIAN")
+        fixture = self.upstream.return_value["result"]
+        for a,b in (("Earth (399)", "Earth (3)"), ("Mars (499)", "Jupiter (599)"),
+                    ("2024-May-11", "2024-May-10"), ("7.09591", "nan"),
+                    ("R.A._(a-app)", "R.A._(ICRF)")):
+            self.upstream.return_value["result"] = fixture.replace(a,b)
+            self.assertEqual(get_ephemeris("Mars", DAY, DAY)["status"], "error")
         with self.assertRaises(ValueError):
             get_ephemeris("ISS", DAY, DAY)
 

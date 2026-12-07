@@ -29,7 +29,7 @@ Every one of the 46 source targets in the PRD is in registry.tsv. “Response ve
 | USGS Astrogeology | The public planetary STAC returned a Mars HiRISE record; a separate vector route denied access. Verify raw planetary assets separately. |
 | Moon Trek | Public WMTS layers, rendered imagery; test real tile, not just capabilities. |
 | NASA Exoplanet Archive | Confirmed and candidate tables are different. Pin table and preserve citations and uncertainties. |
-| Horizons | [JPL API rules](https://ssd-api.jpl.nasa.gov/) include serial requests and identified clients. Test ephemerides, frame, epoch and time scale; object summary isn't ephemeris verification. |
+| Horizons | [JPL fair-use rules](https://ssd-api.jpl.nasa.gov/doc/) require serial requests. [Historical Mars fixture](docs/jpl-horizons-verification.md) verified for geocentric apparent coordinates only. |
 | HEASARC | Chandra and XMM VO cone rows and the [ROSAT Bright Source catalogue](docs/heasarc-rosat-bsc-verification.md) verified. Mission raw files and rights remain separate. |
 | SDSS | SkyServer/SAS; pin DR release and test catalogue/spectra separately. |
 | ESO | TAP and Datalink/SODA; embargoed products need eligible credentials. |
