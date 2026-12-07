@@ -99,8 +99,8 @@
     "stage": "implemented_or_link_out_subset"
   },
   "ned": {
-    "tool": "search_astronomical_objects",
-    "coverage": "Public object/cone lookup",
+    "tool": "get_ned_redshift_measurements",
+    "coverage": "Bounded original heliocentric redshift rows with uncertainty, units, flags and measurement bibcodes via the current NED API; M31 UZC matched against HEASARC. Separate TAP preferred-name/cone lookup; no spectra or bulk reuse claim.",
     "stage": "implemented_or_link_out_subset"
   },
   "irsa": {
