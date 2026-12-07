@@ -290,10 +290,12 @@
       "status": "pending"
     },
     "nasa_ntrs": {
-      "status": "pending",
-      "partial_evidence": "docs/ntrs-lunar-verification.md: official public NTRS search and exact NASA-SP-214 record rights and PDF listing match. tests/live_ntrs_lunar.py independently validates a distinct public 193-page LPI archival copy and the returned link.",
+      "status": "tested",
+      "tested_at": "2026-12-07",
+      "query_evidence": "tests/live_ntrs_lunar.py: official search and exact NASA-SP-214 MCP citation match the programme office listing and public-use status.",
+      "representative_asset_evidence": "tests/live_ntrs_lunar_expiry.py: original official 213-page PDF, 32131355 bytes, PDF framing, report number, title, lunar sample contents and SHA-256 checked. Separate 193-page LPI scan independently verified.",
       "rights_evidence": "https://ntrs.nasa.gov/citations/19700000726",
-      "note": "Exact NTRS catalogue metadata verified. The individual NASA report is labelled US government work with public use permitted. The LPI scan is not the NTRS original. Original NTRS PDF bytes and live expiration have not been verified; signed download links are never returned. No general NTRS rights claimed."
+      "note": "This exact record is US government work with public use permitted and no listed third-party material. No files rehosted. MCP returns no signed URL or PDF bytes. No general NTRS rights claim."
     },
     "arxiv": {
       "status": "tested",
@@ -366,9 +368,9 @@
       "note": "Live Crossref DOI resolution followed by exact, depositor-declared DataCite dataset-to-paper references over MCP stdio. These links are not proof of use or redistribution rights."
     },
     "failure_handling": {
-      "status": "pending",
-      "partial_evidence": "test_reports/http.txt and test_reports/stdio.txt",
-      "note": "Local protocol verifies permission, rate limits, outages, malformed/empty/oversize responses, unknown records and actual local artifact expiry. Real signed upstream URL expiry and protected-provider paths are untested."
+      "status": "verified",
+      "evidence": "tests/smoke_mcp.py ; tests/smoke_staging.py ; tests/live_ntrs_lunar_expiry.py ; docs/ntrs-lunar-verification.md",
+      "note": "Local fault and expiry fixtures plus real NTRS public PDF temporary locator expiry: same 16-byte range changed from HTTP 206 to explicit HTTP 403 expiration, then a newly issued locator returned HTTP 206 and the identical bytes. Account-protected paths remain provider-specific; successful authenticated access is not claimed."
     },
     "local_clean_install": {
       "status": "verified",
