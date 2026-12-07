@@ -51,7 +51,11 @@
       "note": "Representative U.S. GHCN-Daily v3, citing DOI 10.7289/V5D21VHZ. Non-U.S. station values are not served due to NCEI distribution guidance. Local CDO is a separate synthetic-only verified token route."
     },
     "asf": {
-      "status": "pending"
+      "status": "account_restricted",
+      "reviewed_at": "2026-12-07",
+      "restriction_evidence": "https://docs.asf.alaska.edu/api/basics/ ; https://docs.asf.alaska.edu/asf_search/downloading/ ; docs/asf-sentinel-account.md ; tests/live_asf_sentinel_account.py",
+      "supported_fallback": "Public bounded ASF search and exact catalogue record. Link out to ASF Vertex for original Sentinel-1A IW GRD_HD ZIP using the user's NASA Earthdata account. Verified public Earth Search Sentinel-2 can supply optical context only.",
+      "note": "Named historical Flevoland GRD_HD metadata and unsigned archive identity matched; anonymous HEAD denied and no bytes read. Copernicus data-use credit separate from archive sign-in. No general ASF or HyP3 restriction claim."
     },
     "isro_bhoonidhi": {
       "status": "pending"

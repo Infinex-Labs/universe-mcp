@@ -56,7 +56,7 @@
   },
   "asf": {
     "tool": "search_earth_observations",
-    "coverage": "Search plus exact metadata; protected download link-out",
+    "coverage": "Public search and exact Sentinel-1A IW GRD_HD sample metadata with attribution, and link-out to the matching Earthdata-protected ASF ZIP. No SAR ZIP bytes verified.",
     "stage": "implemented_or_link_out_subset"
   },
   "isro_bhoonidhi": {
