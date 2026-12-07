@@ -923,6 +923,33 @@
       }
     }
   },
+  "heasarc": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://heasarc.gsfc.nasa.gov/docs/vo/",
+          "Public historical catalogue cone searches; original files are separate."
+        ]
+      },
+      "rassbsc": {
+        "search": [
+          "none",
+          null,
+          "https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rassbsc.html",
+          "Anonymous exact ROSAT bright source record through HEASARC TAP."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rassbsc.html",
+          "Original compressed TDAT fetched for an optional native row check. Cite the catalogue and HEASARC."
+        ]
+      }
+    }
+  },
   "simbad": {
     "default": "public_subset",
     "routes": {
@@ -983,19 +1010,6 @@
           "none",
           null,
           "https://ssd-api.jpl.nasa.gov/doc/horizons.html",
-          "No individual credential documented for this named public catalogue path. This does not verify the download or every dataset."
-        ]
-      }
-    }
-  },
-  "heasarc": {
-    "default": "public_subset",
-    "routes": {
-      "public_subset": {
-        "search": [
-          "none",
-          null,
-          "https://heasarc.gsfc.nasa.gov/docs/vo/",
           "No individual credential documented for this named public catalogue path. This does not verify the download or every dataset."
         ]
       }

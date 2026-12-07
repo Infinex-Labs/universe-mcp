@@ -30,7 +30,7 @@ Every one of the 46 source targets in the PRD is in registry.tsv. “Response ve
 | Moon Trek | Public WMTS layers, rendered imagery; test real tile, not just capabilities. |
 | NASA Exoplanet Archive | Confirmed and candidate tables are different. Pin table and preserve citations and uncertainties. |
 | Horizons | [JPL API rules](https://ssd-api.jpl.nasa.gov/) include serial requests and identified clients. Test ephemerides, frame, epoch and time scale; object summary isn't ephemeris verification. |
-| HEASARC | Chandra and XMM VO cone rows verified. Mission science files and rights still require individual checks. |
+| HEASARC | Chandra and XMM VO cone rows and the [ROSAT Bright Source catalogue](docs/heasarc-rosat-bsc-verification.md) verified. Mission raw files and rights remain separate. |
 | SDSS | SkyServer/SAS; pin DR release and test catalogue/spectra separately. |
 | ESO | TAP and Datalink/SODA; embargoed products need eligible credentials. |
 | ALMA | Public observation metadata only on TAP. Separately published DSHARP AS 209 native profile and bounded continuum FITS pixels [from the official release](https://almascience.eso.org/almadata/lp/DSHARP/); include the [ALMA project acknowledgement](https://almascience.eso.org/alma-data/publication-acknowledgement). No proprietary or raw visibility relay. |

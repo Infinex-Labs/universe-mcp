@@ -175,8 +175,9 @@
   },
   "heasarc": {
     "tool": "query_scientific_catalogue",
-    "coverage": "Live Chandra/XMM cone searches and ICECUBEPSC catalogue via bounded binary VOTable, never follows DataLink metadata; mission raw assets separate.",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "Exact ROSAT RASS-BSC query and native TDAT cross-check, plus bounded Chandra/XMM cone and IceCube catalogue queries. Raw event files separate.",
+    "stage": "verified_public_subset",
+    "fixture": "docs/heasarc-rosat-bsc-verification.md"
   },
   "sdss": {
     "tool": "search_sdss_spectra",

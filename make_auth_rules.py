@@ -141,6 +141,11 @@ add("nasa_lambda","released_sample",download=public("https://lambda.gsfc.nasa.go
     "Other known archive references are separate; header checks do not validate a science file."))
 add("nasa_lambda","wmap_dr5_ilc",search=public(lambda_ilc,"Known exact nine-year ILC product with native pixel query."),
     download=public(lambda_ilc,"Public native FITS map at LAMBDA; MCP reads bounded spans without rehosting. Acknowledge LAMBDA and WMAP."))
+heasarc_vo="https://heasarc.gsfc.nasa.gov/docs/vo/"
+add("heasarc","public_subset",search=public(heasarc_vo,"Public historical catalogue cone searches; original files are separate."))
+rass="https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rassbsc.html"
+add("heasarc","rassbsc",search=public(rass,"Anonymous exact ROSAT bright source record through HEASARC TAP."),
+    download=public(rass,"Original compressed TDAT fetched for an optional native row check. Cite the catalogue and HEASARC."))
 for rec in read_registry():
     i=rec["id"]
     if i not in matrix:
