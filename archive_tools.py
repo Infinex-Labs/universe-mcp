@@ -1,5 +1,6 @@
 """Additional public source adapters with fixed routes and typed query bounds."""
 import csv
+import hashlib
 import io
 import re
 import gaia_dr3
@@ -7,6 +8,7 @@ from datetime import date
 from sdo_preview import get_sdo_observation
 from typing import Any,Literal
 from urllib.parse import quote
+from PIL import Image
 from defusedxml.common import DefusedXmlException
 from xml.etree.ElementTree import ParseError
 from moon_trek import get_moon_trek_tile
@@ -88,13 +90,67 @@ def get_eumetsat_collection(collection_id:str="EO:EUM:DAT:0959")->dict[str,Any]:
         return _rows(src,[r])
     except UpstreamError as e:return upstream_result(e,src)
 
-def get_nasa_image(query:str,limit:int=5)->dict[str,Any]:
-    """Discover NASA Image and Video Library records with provenance, not a reuse grant."""
+NASA_LUNAR_IMAGE = "as11-40-5903"
+NASA_IMAGE_SEARCH = "https://images-api.nasa.gov/search"
+NASA_LUNAR_ASSET_ROOT = "https://images-assets.nasa.gov/image/" + NASA_LUNAR_IMAGE + "/"
+NASA_LUNAR_ORIGINAL = NASA_LUNAR_ASSET_ROOT + NASA_LUNAR_IMAGE + "~orig.jpg"
+NASA_IMAGE_RULES = "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+
+
+def _verified_nasa_lunar_image():
+    src = "nasa_open_apis"
+    payload = http_json(NASA_IMAGE_SEARCH, params={"nasa_id": NASA_LUNAR_IMAGE},
+                        cap=100_000)
+    items = payload["collection"]["items"]
+    if len(items) != 1:
+        raise ValueError("Expected one exact lunar image")
+    entry = items[0]
+    (row,) = entry["data"]
+    canonical = [x.get("href") for x in entry["links"]
+                 if x.get("rel") == "canonical" and x.get("render") == "image"]
+    if (row.get("nasa_id") != NASA_LUNAR_IMAGE or row.get("center") != "JSC"
+        or row.get("media_type") != "image" or row.get("date_created") != "1969-07-20T00:00:00Z"
+        or entry.get("href") != NASA_LUNAR_ASSET_ROOT + "collection.json"
+        or canonical != [NASA_LUNAR_ORIGINAL]):
+        raise ValueError("The NASA image identity or official original link changed")
+    wire = http_bytes(NASA_LUNAR_ORIGINAL, headers={"Accept": "image/jpeg"}, cap=5_000_000)
+    if not wire.startswith(b"\xff\xd8") or not wire.endswith(b"\xff\xd9"):
+        raise ValueError("Expected a complete JPEG")
+    with Image.open(io.BytesIO(wire)) as photo:
+        if photo.format != "JPEG" or photo.size != (5189, 5067) or photo.mode != "RGB":
+            raise ValueError("Unexpected original scan format or dimensions")
+        photo.load()
+        width, height = photo.size
+    record = _save(src, NASA_LUNAR_IMAGE, title=row.get("title"), publisher="JSC",
+                   captured_on="1969-07-20", product_kind="historical_photo_scan",
+                   source_url="https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/a11_h_40_5903.html",
+                   original_url=NASA_LUNAR_ORIGINAL, original_verified=True,
+                   mime_type="image/jpeg", width=width, height=height, original_bytes=len(wire),
+                   original_sha256=hashlib.sha256(wire).hexdigest(),
+                   credit="NASA / Neil Armstrong, Apollo 11, AS11-40-5903",
+                   rights_reference=NASA_IMAGE_RULES)
+    return _rows(src, [record],
+                 warnings=["Historical NASA film scan, not calibrated science pixels.",
+                           "Use NASA credit and follow NASA media guidance; do not imply endorsement."])
+
+
+def get_nasa_image(query:str,limit:int=5,verify_original:bool=False)->dict[str,Any]:
+    """Find NASA image metadata. Original verification is limited to lunar photo AS11-40-5903."""
     _index(limit)
     if not 2<=len(query.strip())<=80 or any(ord(c)<32 for c in query):raise ValueError("Invalid image query")
     src="nasa_open_apis"
+    if verify_original:
+        if query.strip().lower() != NASA_LUNAR_IMAGE:
+            raise ValueError("Original verification currently supports AS11-40-5903 only")
+        try:
+            return _verified_nasa_lunar_image()
+        except UpstreamError as e:
+            return upstream_result(e,src)
+        except (ValueError, KeyError, TypeError, AttributeError, OSError, Image.DecompressionBombError):
+            return result("unexpected_response",source=src,results=[],
+                          warnings=["Could not validate the exact NASA image or original JPEG."])
     try:
-        x=http_json("https://images-api.nasa.gov/search",params={"q":query,"media_type":"image","page_size":limit},cap=500_000)
+        x=http_json(NASA_IMAGE_SEARCH,params={"q":query,"media_type":"image","page_size":limit},cap=500_000)
         rows=[]
         for item in x.get("collection",{}).get("items",[])[:limit]:
             d=(item.get("data") or [{}])[0]

@@ -125,8 +125,9 @@
   },
   "nasa_open_apis": {
     "tool": "get_nasa_image",
-    "coverage": "NASA image catalogue metadata; other NASA open APIs remain explicit per route",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "NASA Image Library catalogue and exact original AS11-40-5903 historic scan with verified dimensions/hash and source attribution. Other images and separate NASA APIs remain distinct.",
+    "stage": "verified_public_subset",
+    "fixture": "docs/nasa-lunar-image-verification.md"
   },
   "data_nasa_gov": {
     "tool": "search_nasa_datasets",

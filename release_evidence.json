@@ -108,7 +108,12 @@
       "note": "Official TAP sync endpoint returned HTTP 503 on this live retry; no query or asset acceptance claimed."
     },
     "nasa_open_apis": {
-      "status": "pending"
+      "status": "tested",
+      "tested_at": "2026-12-07",
+      "query_evidence": "docs/nasa-lunar-image-verification.md: public exact NASA Image Library record AS11-40-5903 and matching independent NASA NSSDC historical catalogue.",
+      "representative_asset_evidence": "docs/nasa-lunar-image-verification.md: complete original 5189x5067 RGB JPEG decoded through MCP and byte-identical to separate official HTTPS request from the NASA asset manifest.",
+      "rights_evidence": "https://www.nasa.gov/nasa-brand-center/images-and-media/ ; https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/a11_h_40_5903.html",
+      "note": "Only the named NASA historical film scan is verified. Credit NASA and Neil Armstrong; no implied endorsement, commercial likeness rights, APOD history, original data for other images, calibrated measurements or general content rehosting claimed."
     },
     "data_nasa_gov": {
       "status": "pending"
