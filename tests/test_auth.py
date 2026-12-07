@@ -37,6 +37,21 @@ class CredentialTests(unittest.TestCase):
         self.assertTrue(opener.return_value.open.call_args.args[0].full_url.startswith(
              "https://firms.modaps.eosdis.nasa.gov/api/area/csv/"))
     @patch("firms.build_opener")
+    def test_firms_only_classifies_exact_invalid_key_400(self, opener):
+        key="SYNTHETIC_KEY_NOT_REAL_12345"
+        for body, expected in (
+            (b"Invalid MAP_KEY.\n", "invalid_credential"),
+            (b"Invalid coordinates.", "error"),
+        ):
+            with self.subTest(expected=expected):
+                opener.return_value.open.side_effect=HTTPError(
+                    "https://example.invalid/"+key,400,key,{},io.BytesIO(body))
+                with patch.dict(os.environ,{"UNIVERSE_FIRMS_MAP_KEY":key},clear=True):
+                    r=get_hotspots(77.1,28.55,77.3,28.75,1,20,None)
+                self.assertEqual(r["status"],expected)
+                self.assertNotIn(key,json.dumps(r))
+
+    @patch("firms.build_opener")
     def test_error_does_not_echo_upstream_secret(self, opener):
         key="SYNTHETIC_KEY_NOT_REAL_12345"
         opener.return_value.open.side_effect=HTTPError("https://example.invalid/"+key,403,key,{},None)
