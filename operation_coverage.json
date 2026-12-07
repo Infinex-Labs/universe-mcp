@@ -269,7 +269,7 @@
   },
   "arxiv": {
     "tool": "search_research_papers",
-    "coverage": "Atom query; returns source links and preprint status",
+    "coverage": "Topic or exact versioned Atom query; returns cited source links and preprint metadata. s4cmb v1 original CC BY PDF verified separately, not redistributed.",
     "stage": "implemented_or_link_out_subset"
   },
   "nasa_ads": {
