@@ -42,6 +42,6 @@ nasa_osdr	space_biology	public_subset	https://www.nasa.gov/osdr-api/	json	https:
 nasa_ntrs	literature	public_subset	https://ntrs.nasa.gov/api/openapi/	json	https://ntrs.nasa.gov/api/citations/search?q=Apollo&page.size=1	results.0.id
 arxiv	literature	public	https://info.arxiv.org/help/api/user-manual.html	xml	https://export.arxiv.org/api/query?id_list=astro-ph/9805201&max_results=1	feed/entry
 nasa_ads	literature	key	https://ui.adsabs.harvard.edu/help/api/			
-celestrak	spaceflight	public_subset	https://celestrak.org/NORAD/documentation/gp-data-formats.php	csv	https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=CSV	NORAD_CAT_ID
+celestrak	spaceflight	public_subset	https://celestrak.org/NORAD/documentation/gp-data-formats.php	manual		
 space_track	spaceflight	account	https://www.space-track.org/documentation			
 launch_library	spaceflight	mixed	https://ll.thespacedevs.com/docs	json	https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=1	results.0.id

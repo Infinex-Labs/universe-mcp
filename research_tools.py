@@ -3,6 +3,7 @@ from defusedxml.common import DefusedXmlException
 from xml.etree.ElementTree import ParseError
 import heasarc_votable
 import gaia_dr3
+import iss_catalogue
 import csv
 import io
 import re
@@ -377,19 +378,21 @@ def search_space_biology(mission:str="SpaceX-8")->dict[str,Any]:
     except UpstreamError as e:return upstream_result(e,"nasa_osdr")
 
 def search_orbital_objects(object_name:Literal["iss"]="iss")->dict[str,Any]:
-    """Return current public ISS GP catalogue metadata for amateur observation or education."""
+    """Show the public ISS catalogue identity and observation epoch for education."""
     source="celestrak"
+    if object_name != "iss":
+        return result("out_of_scope", source=source, results=[])
     try:
-        raw=http_bytes("https://celestrak.org/NORAD/elements/gp.php",params={"CATNR":"25544","FORMAT":"CSV"},
-                       headers={"Accept":"text/csv"},cap=100000)
-        rows=[]
-        for row in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))):
-            if row.get("NORAD_CAT_ID")!="25544":continue
-            fields={k:row.get(k) for k in ("OBJECT_NAME","NORAD_CAT_ID","EPOCH","INCLINATION","ECCENTRICITY","MEAN_MOTION","RA_OF_ASC_NODE","ARG_OF_PERICENTER","MEAN_ANOMALY")}
-            rows.append(_record(source,"25544/"+str(row.get("EPOCH")),source_url="https://celestrak.org/NORAD/documentation/gp-data-formats.php",
-                    title=row.get("OBJECT_NAME"),orbital_epoch=row.get("EPOCH"),native=fields))
-        return _rows(source,rows,warnings=["Published orbital elements, not live satellite position; expected two-hour refresh cadence."])
-    except UpstreamError as e:return upstream_result(e,source)
+        epoch, cached=iss_catalogue.catalogue_epoch()
+        row=_record(source,"25544/"+epoch,source_url=iss_catalogue.DOC,
+                    title="International Space Station",catalogue_id="25544",orbital_epoch=epoch,
+                    attribution="CelesTrak",usage_policy=iss_catalogue.POLICY)
+        return _rows(source,[row],cached=cached,warnings=[
+            "Published catalogue epoch, not live position or tracking; refresh no more than every two hours per shared installation."])
+    except UpstreamError as e:
+        return result(e.status,source=source,upstream_status=e.http_status,results=[],
+                      source_url=iss_catalogue.DOC,usage_policy=iss_catalogue.POLICY,
+                      warnings=["No data substituted. Provider errors halt automated access pending review."])
 
 def get_data_product(record_id:str)->dict[str,Any]:
     """Resolve a short-lived stable record handle and report upstream assets as provided."""

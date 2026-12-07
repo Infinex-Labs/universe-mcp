@@ -101,6 +101,8 @@ def _fetch(url,params=None,payload=None,form=None,headers=None,cap=2_000_000,*,c
             if delay>0: time.sleep(delay)
             try:
                 with build_opener(NoRedirect()).open(req,timeout=timeout) as response:
+                    if host=="celestrak.org" and response.status!=200:
+                        raise UpstreamError("unexpected_response",response.status)
                     data=response.read(cap+1)
                     if len(data)>cap:
                         raise UpstreamError("response_over_byte_cap",response.status)

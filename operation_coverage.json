@@ -279,7 +279,7 @@
   },
   "celestrak": {
     "tool": "search_orbital_objects",
-    "coverage": "Public ISS GP and explicit epoch for civilian education",
+    "coverage": "Single ISS GP identity and UTC epoch for education; durable two-hour pacing and no raw catalogue publication",
     "stage": "implemented_or_link_out_subset"
   },
   "space_track": {
