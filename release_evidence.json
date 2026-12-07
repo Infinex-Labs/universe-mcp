@@ -72,9 +72,11 @@
       "note": "Public collection record verified via JAXA CSW. Documented granule path redirected to site root (direct www variant 404); no product bytes, authenticating or product-rights clearance verified."
     },
     "eumetsat": {
-      "status": "pending",
-      "partial_evidence": "test_reports/live-eumetsat-products.jsonl",
-      "note": "Live OpenSearch with two nonoverlapping pages, official title and exact Sentinel-3B SLSTR metadata verified over MCP. Authenticated original bytes and data rights remain unverified."
+      "status": "account_restricted",
+      "reviewed_at": "2026-12-07",
+      "restriction_evidence": "https://user.eumetsat.int/api-definitions/data-store-download-api ; https://user.eumetsat.int/news-events/events/tra.events.2776 ; docs/eumetsat-v2-access.md ; tests/live_eumetsat_products.py",
+      "supported_fallback": "Public OpenSearch v2 and Browse v2 for exact SLSTR metadata. Use the official Data Store with authorized OAuth access to request the original product separately.",
+      "note": "Named Sentinel-3B SLSTR Level-1B original product only. Anonymous v2 GET returned 401 Missing user token; v1 404 is not credential evidence. No OAuth token, scientific product bytes or broad reuse rights checked."
     },
     "mast": {
       "status": "tested",

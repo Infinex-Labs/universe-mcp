@@ -1,0 +1,5 @@
+# EUMETSAT Data Store v2
+
+Universe MCP uses public OpenSearch and [Browse v2](https://user.eumetsat.int/api-definitions/data-store-browse-api) to search and resolve metadata without credentials. The live test checks two nonoverlapping search pages and the exact Sentinel-3B SLSTR Level-1B product `S3B_SL_1_RBT____20251021T005919_20251021T010219_20251022T050738_0179_112_230_5580_MAR_O_NT_004.SEN3` in collection `EO:EUM:DAT:0411`. Provider asset and credential-bearing URLs are not returned.
+
+The separate [Download API v2](https://user.eumetsat.int/api-definitions/data-store-download-api) returned HTTP 401 and an explicit missing-user-token error for a credential-free one-byte-range request to that exact historical product. No redirects, archive bytes, or authenticated requests were used. A legacy v1 URL returned 404, which is not evidence of an account restriction. Use the official Data Store and its [OAuth/EUMDAC guidance](https://user.eumetsat.int/news-events/events/tra.events.2776) if you are authorized to obtain the original product. The metadata check does not establish that you can download or redistribute the scientific files.

@@ -10,7 +10,7 @@ noaa_ncei	earth	mixed	https://www.ncei.noaa.gov/support/access-data-service-api-
 asf	earth	mixed	https://docs.asf.alaska.edu/api/basics/	json	https://api.daac.asf.alaska.edu/services/search/param?platform=Sentinel-1&maxResults=1&output=geojson	features.0.properties.sceneName
 isro_bhoonidhi	earth	account	https://bhoonidhi.nrsc.gov.in/bhoonidhi-api/index.html			
 jaxa_gportal	earth	mixed	https://eolp.jaxa.jp/webapi/references/csw.html	xml	https://gpwos1.jaxa.jp/examind/api/WS/csw/preview/opensearch?service=CSW&version=3.0.0&q=sst	GetRecordsResponse/SearchResults
-eumetsat	earth	mixed	https://user.eumetsat.int/resources/user-guides/data-store-detailed-guide	json	https://api.eumetsat.int/data/browse/1.0.0/collections?format=json	links.0
+eumetsat	earth	mixed	https://user.eumetsat.int/resources/user-guides/data-store-detailed-guide	json	https://api.eumetsat.int/data/browse/2.0.0/collections?format=json	links.0
 mast	astronomy	mixed	https://mast.stsci.edu/api/v0/_services.html	jsonpost	https://mast.stsci.edu/api/v0/invoke	data.0.obsid
 simbad	astronomy	public	https://cds.unistra.fr/	csv	https://simbad.idia.ac.za/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+TOP+1+main_id+FROM+ident+JOIN+basic+ON+oidref%3Doid+WHERE+id%3D%27M+31%27	main_id
 vizier	astronomy	public	https://vizier.unistra.fr/vizier/vizHelp/	xml	https://vizier.cfa.harvard.edu/viz-bin/votable?-source=I%2F355%2Fgaiadr3&-c=279.2347+%2B38.7837&-c.rs=5&-out.max=1	VOTABLE/RESOURCE
