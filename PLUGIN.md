@@ -7,7 +7,17 @@ works without this plugin.
 
 ## Try it from the checkout (macOS or Linux)
 
-Use Python 3.12. From the repository root:
+The plugin is currently available on `dev` for preview testing. The default
+`main` branch does not include it yet. For a fresh checkout:
+
+```sh
+git clone --branch dev https://github.com/Infinex-Labs/universe-mcp.git
+cd universe-mcp
+```
+
+If you already cloned the repo, use `git fetch origin` and `git switch dev`.
+
+Use Python 3.12. From the selected checkout:
 
 ```sh
 python3.12 -m venv .venv
@@ -20,7 +30,13 @@ Inside Claude Code, check `/mcp` for the Universe server. Then try:
 
 - `/universe-mcp:universe-research What public Mars science imagery can I use? Cite a source and distinguish the science product from a preview.`
 - `/universe-mcp:universe-research Find calibrated optical and near-infrared data for Andromeda. What can I compare reliably?`
-- `/universe-mcp:universe-research Find recent public satellite observations over a city and explain what its cloud metadata can and can't tell me.`
+- Earth regression example: `/universe-mcp:universe-research Compare Sentinel-2 L2A red reflectance over the Delhi area bounded by [77.109, 28.670, 77.113, 28.674] using S2C_T43RFM_20241030T054121_L2A and S2C_T43RFM_20251025T053434_L2A. Cite both products, check the local SCL mask and explain what the scene cloud percentage tells me about that crop.`
+
+For the Earth check, look for actual calls to `get_earth_imagery` and
+`crop_public_cog`, rather than a plan or a general explanation. The
+[existing Earth fixture](tests/live_delhi_history.py) checks the two
+same-grid crops, their local scene classification and common clear pixels.
+Scene-wide cloud percentage is not the cloud fraction in the crop.
 
 If you already registered Universe MCP manually in Claude Code, use that
 registration or the plugin's server, not both. If you keep dependencies outside
