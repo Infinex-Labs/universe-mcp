@@ -157,9 +157,13 @@ $$EOE
         self.assertEqual(row["report_number"], "NASA-SP-214")
         self.assertEqual(row["source_url"], "https://ntrs.nasa.gov/citations/" + citation)
         self.assertNotIn("downloads", row)
+        self.assertEqual(row["archive_copy"]["kind"], "separate_archive_copy")
+        self.assertEqual(row["archive_copy"]["pdf_url"], "https://www.lpi.usra.edu/lunar/documents/NASA-SP-214.pdf")
         self.assertIn("did not retrieve PDF bytes", r["warnings"][0])
         self.upstream.return_value["downloads"][0]["links"]["original"] = "https://other.invalid/report.pdf"
-        self.assertFalse(search_technical_reports(citation_id=citation)["results"][0]["pdf_catalogued"])
+        bad = search_technical_reports(citation_id=citation)["results"][0]
+        self.assertFalse(bad["pdf_catalogued"])
+        self.assertIsNone(bad["archive_copy"])
         self.upstream.return_value["copyright"]["containsThirdPartyMaterial"] = True
         self.assertEqual(search_technical_reports(citation_id=citation)["status"], "rights_restricted")
         self.upstream.return_value["id"] = 123

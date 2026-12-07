@@ -263,7 +263,7 @@
   },
   "nasa_ntrs": {
     "tool": "search_technical_reports",
-    "coverage": "Anonymous public civilian report search and exact NASA-SP-214 NTRS citation, including rights and PDF availability metadata. Official portal only for original files.",
+    "coverage": "Anonymous civilian report search and exact NASA-SP-214 rights/availability metadata. Verified separate LPI scan link; original NTRS file stays link-out through the citation and its bytes remain unverified.",
     "stage": "implemented_or_link_out_subset",
     "fixture": "docs/ntrs-lunar-verification.md"
   },

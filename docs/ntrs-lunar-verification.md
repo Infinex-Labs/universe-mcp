@@ -1,7 +1,31 @@
-# NASA NTRS lunar science citation
+# NASA NTRS lunar science citation and archival copy
 
-`search_technical_reports(query="NASA-SP-214")` finds the public Apollo 11 preliminary science report in NTRS. To request its exact catalogue metadata use `search_technical_reports(citation_id="19700000726")`. Other exact IDs are not supported; the general search still links to civilian report citations.
+`search_technical_reports(query="NASA-SP-214")` finds the Apollo 11
+preliminary science report in NTRS. To request the exact catalogue record,
+use `search_technical_reports(citation_id="19700000726")`. Other exact IDs
+are not supported. General search links to civilian report citations.
 
-The independent NTRS search and exact citation endpoints agree on the record. The [official NTRS citation](https://ntrs.nasa.gov/citations/19700000726) identifies NASA-SP-214, public distribution, U.S. government work with public use permitted, and the listed STI PDF. The exact MCP route checks those flags and rejects unverified rights. It reports whether the original PDF is listed and links only to the NASA citation page. No abstract text, PDF bytes, or temporary download link is included in the MCP result.
+The NTRS search and exact citation endpoints agree. The
+[official NTRS citation](https://ntrs.nasa.gov/citations/19700000726)
+identifies NASA-SP-214, public distribution, U.S. government work with
+public use permitted, and an original STI PDF listing. The exact MCP
+route checks the rights and file metadata. It links to the citation
+rather than passing through temporary download URLs.
 
-Run `python tests/live_ntrs_lunar.py` for the opt-in check. It verifies the public search, exact metadata and stable record lookup using the local stdio server. NASA's download route is separate; this test did not retrieve the PDF or test a real expiring link. Do not generalize the clearance to other reports.
+When the original PDF is listed, the exact result also gives a separate
+[Lunar and Planetary Institute archive copy](https://www.lpi.usra.edu/lunar/documents/NASA-SP-214.pdf).
+The [LPI document index](https://www.lpi.usra.edu/lunar/documents/) ties
+that PDF to the NASA report number. The opt-in
+`python tests/live_ntrs_lunar.py` check validates the NTRS record over
+local stdio and independently verifies the unsigned 193-page LPI scan.
+It checks the report number on the cover, table of contents, a seismic
+experiment page and the glossary; then it records the file hash and
+deletes the temporary file. Install Poppler's `pdfinfo` and `pdftotext`
+to run the scan check.
+
+**The LPI scan is not the original NTRS file.** The original NTRS
+download URL returned a redirect in this environment and was not
+followed. The NTRS bytes and a real signed-link expiry are still
+unverified. The server does not fetch or bundle either PDF. Credit NASA
+for the report and LPI for access to the scan. Do not infer clearance for
+any other report or for redistribution of archive scans.

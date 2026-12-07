@@ -24,6 +24,8 @@ LL2 = "https://ll.thespacedevs.com/2.3.0"
 NTRS_BASE = "https://ntrs.nasa.gov"
 NTRS = NTRS_BASE + "/api/citations/search"
 NTRS_APOLLO_SCIENCE = "19700000726"
+_NTRS_LPI_INDEX = "https://www.lpi.usra.edu/lunar/documents/"
+_NTRS_LPI_PDF = _NTRS_LPI_INDEX + "NASA-SP-214.pdf"
 JPL_LOCK = Lock()
 BODIES = {"mercury": "199", "venus": "299", "moon": "301", "mars": "499", "jupiter": "599",
           "saturn": "699", "uranus": "799", "neptune": "899", "pluto": "999", "sun": "10"}
@@ -473,13 +475,17 @@ def _ntrs_lunar_report():
                         and x.get("mimetype") == "application/pdf"
                         and (x.get("links") or {}).get("original") == expected for x in entries)
     pubs = raw.get("publications") or []
+    archive = ({"provider": "Lunar and Planetary Institute", "kind": "separate_archive_copy",
+                "source_url": _NTRS_LPI_INDEX, "pdf_url": _NTRS_LPI_PDF}
+               if pdf_available else None)
     metadata = _record("nasa_ntrs", native_id, landing, title=raw.get("title"),
                        document_type=raw.get("stiType"), distribution="PUBLIC",
                        published_at=pubs[0].get("publicationDate") if pubs else None,
                        report_number="NASA-SP-214", copyright_status="GOV_PUBLIC_USE_PERMITTED",
-                       pdf_catalogued=pdf_available, credit="NASA Technical Reports Server")
+                       pdf_catalogued=pdf_available, archive_copy=archive, credit="NASA Technical Reports Server")
     return _response("nasa_ntrs", [metadata],
-                     warnings=["Use the NASA citation page to open the document. The MCP did not retrieve PDF bytes."])
+                     warnings=["Use the NASA citation for the original; the MCP did not retrieve PDF bytes.",
+                               "The LPI link, when present, is a separate archived scan, not the NTRS original."])
 
 
 def search_technical_reports(query: str = "", limit: int = 5, offset: int = 0,
