@@ -60,25 +60,30 @@ S2_C1 = "sentinel-2-c1-l2a"
 S2_COG_REGISTRY = "https://registry.opendata.aws/sentinel-2-l2a-cogs/"
 S2_DATA_NOTICE = "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
 S2_C1_COLLECTION = BASES["earth_search"] + "/collections/" + S2_C1
+PC_S2_COLLECTION = BASES["planetary_computer"] + "/collections/sentinel-2-l2a"
+
+
+def _sentinel_attribution(observed_at, modified=False):
+    try:
+        if not isinstance(observed_at, str) or len(observed_at) > 40 or "T" not in observed_at:
+            return {}
+        stamp = datetime.fromisoformat(observed_at.replace("Z", "+00:00"))
+        if stamp.tzinfo is None or not 2015 <= stamp.astimezone(timezone.utc).year <= 2099:
+            return {}
+        credit = "Contains modified Copernicus Sentinel data" if modified else "Copernicus Sentinel data"
+        return {"attribution": f"{credit} {stamp.astimezone(timezone.utc).year}"}
+    except (ValueError, OverflowError):
+        return {}
 
 
 def sentinel_c1_rights(source, collection, observed_at, *, modified=False):
     """Product-specific dataset policy, distinct from the catalog's access mode."""
     if source!="earth_search" or collection!=S2_C1:
         return {}
-    out={"rights_reference":S2_DATA_NOTICE,"archive_reference":S2_COG_REGISTRY,
-         "collection_reference":S2_C1_COLLECTION,"policy_scope":"Earth Search Sentinel-2 Collection 1 Level-2A only"}
-    try:
-        if not isinstance(observed_at,str) or len(observed_at)>40 or "T" not in observed_at:
-            return out
-        stamp=datetime.fromisoformat(observed_at.replace("Z","+00:00"))
-        if stamp.tzinfo is None or not 2015<=stamp.astimezone(timezone.utc).year<=2099:
-            return out
-        credit="Contains modified Copernicus Sentinel data" if modified else "Copernicus Sentinel data"
-        out["attribution"]=f"{credit} {stamp.astimezone(timezone.utc).year}"
-    except (ValueError,OverflowError):
-        pass
-    return out
+    return {"rights_reference": S2_DATA_NOTICE, "archive_reference": S2_COG_REGISTRY,
+            "collection_reference": S2_C1_COLLECTION,
+            "policy_scope": "Earth Search Sentinel-2 Collection 1 Level-2A only",
+            **_sentinel_attribution(observed_at, modified)}
 
 
 def _token(value: str) -> str:
@@ -147,10 +152,15 @@ def _stac_record(source: str, collection: str, item: dict[str, Any]) -> dict[str
                        "access": "public_asset_link" if url else SAFETY[source][0]})
     observed_at = props.get("datetime") or props.get("start_datetime")
     rights = sentinel_c1_rights(source, collection, observed_at)
+    if (source, collection) == ("planetary_computer", "sentinel-2-l2a"):
+        rights = {"rights_reference": S2_DATA_NOTICE, "collection_reference": PC_S2_COLLECTION,
+                  "policy_scope": "Planetary Computer Sentinel-2 Level-2A only; asset access is separate.",
+                  **_sentinel_attribution(observed_at)}
     record = {
         "source": source, "dataset_id": collection, "product_id": native_id, **rights,
         **({"provider_route": "landsatlook_stac"} if source=="usgs_earthexplorer" else
-           {"provider_route":"sentinel2_c1_public_cog"} if rights else {}),
+           {"provider_route":"sentinel2_c1_public_cog"} if rights and source=="earth_search" else
+           {"provider_route":"planetary_computer_sentinel2_stac"} if rights and source=="planetary_computer" else {}),
         "source_url": landing, "citation": landing,
         "observed_at": observed_at,
         "observed_until": props.get("end_datetime"), "published_at": props.get("published"),
