@@ -1,0 +1,7 @@
+# NASA/JPL Horizons: Earth-centred apparent ephemeris
+
+Use `get_ephemeris(body="Mars", start="2024-05-10", end="2024-05-12")` for the named historical comparison. The tool accepts natural Solar System bodies and bounded calendar dates. It requests an Earth-geocentric observer ephemeris using Gregorian dates, midnight UT, and apparent right ascension and declination in degrees. It validates the target ID, geocentric centre, column order and sample cadence before returning results. It excludes any extra endpoint outside the inclusive requested dates.
+
+The live local MCP JSON response matched the separately downloaded original Horizons text table for all three requested daily records. The native table included an additional May 13 boundary row, correctly dropped from the tool result. May 10 at 00:00 UT was RA 7.09591°, Dec +1.70224°. This checks both output formats from the same ephemeris engine, not an independent orbital solution. Reproduce with `python tests/live_horizons_observer.py`.
+
+Credit [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/manual.html). Follow the [JPL API fair-use policy](https://ssd-api.jpl.nasa.gov/doc/): make only necessary requests, serially, and do not embed the API in a website. UT is the provider's output designation; see the manual for the distinction between modern UTC and historical UT1. These are geocentric apparent positions, not site-specific pointing instructions, spacecraft ephemerides, tracking or navigation.

@@ -153,7 +153,12 @@
       "note": "Bounded official public numeric data and field reference metadata only. No new claim about linked publication rights or download of full papers."
     },
     "jpl_horizons": {
-      "status": "pending"
+      "status": "tested",
+      "tested_at": "2026-12-07",
+      "query_evidence": "docs/jpl-horizons-verification.md: Mars 499 from Earth geocentre with Gregorian midnight UT samples, exact validated target, observer and native columns over MCP.",
+      "representative_asset_evidence": "docs/jpl-horizons-verification.md: Three original numeric ephemeris rows reproduce in independent official text download from the same engine, including correct exclusion of the extra upstream endpoint.",
+      "rights_evidence": "https://ssd-api.jpl.nasa.gov/doc/ ; https://ssd.jpl.nasa.gov/horizons/manual.html",
+      "note": "Only the named historical geocentric Mars apparent RA/Dec fixture verified. Serial anonymous JPL use with attribution and fair-use limits. Not a spacecraft, topocentric, tracking or navigation verification."
     },
     "heasarc": {
       "status": "tested",

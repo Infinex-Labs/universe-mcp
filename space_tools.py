@@ -335,11 +335,51 @@ def search_asteroids(name: str = "", near_earth_only: bool = False,
         return _error("jpl_small_bodies", exc)
 
 
+_MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+_HORIZONS_COLS = ["Date__(UT)__HR:MN", "", "", "R.A._(a-app)", "DEC_(a-app)", ""]
+
+
+def _horizons_observer_rows(report, target_id, start, end, step):
+    before, begin, rest = report.partition("$$SOE")
+    table, finish, _ = rest.partition("$$EOE")
+    if not begin or not finish or "$$SOE" in rest:
+        raise ValueError("Missing or ambiguous observer table markers")
+    if not re.search(r"^Target body name: [^\n]*?\(" + target_id + r"\)(?:\s|$)", before, re.M):
+        raise ValueError("Unexpected target in Horizons response")
+    if not re.search(r"^Center body name: Earth \(399\)(?:\s|$)", before, re.M) or not re.search(
+        r"^Center-site name: GEOCENTRIC\s*$", before, re.M
+    ):
+        raise ValueError("Unexpected observing origin")
+    heading = next((line for line in reversed(before.splitlines()) if "Date__" in line), "")
+    columns = [cell.strip() for cell in next(csv.reader([heading]))]
+    if columns != _HORIZONS_COLS:
+        raise ValueError("Unexpected Horizons observer columns")
+    rows = [list(map(str.strip, row)) for row in csv.reader(table.strip().splitlines())]
+    schedule = [start + timedelta(days=k) for k in range(0, (end - start).days + 2, step)]
+    if len(rows) != len(schedule):
+        raise ValueError("Horizons interval is incomplete or unexpectedly long")
+    values = []
+    for row, sample in zip(rows, schedule):
+        expected = f"{sample.year:04d}-{_MONTHS[sample.month - 1]}-{sample.day:02d} 00:00"
+        if len(row) != 6 or row[0] != expected or row[1] or row[2] or row[5]:
+            raise ValueError("Unexpected Horizons sample date or layout")
+        if row[3:5] == ["n.a.", "n.a."]:
+            continue
+        ra, dec = float(row[3]), float(row[4])
+        if not (math.isfinite(ra) and math.isfinite(dec) and 0 <= ra < 360 and -90 <= dec <= 90):
+            raise ValueError("Invalid apparent coordinate")
+        if sample <= end:
+            values.append({"valid_at": row[0], "ra_deg": ra, "dec_deg": dec})
+    return values, columns
+
+
 def get_ephemeris(body: str, start: date, end: date, step_days: int = 1) -> dict[str, Any]:
     """Get geocentric apparent RA/Dec for natural Solar System bodies; not spacecraft tracking."""
     _window(start, end, 60)
     if not 1 <= step_days <= 30:
         raise ValueError("step_days must be in [1, 30]")
+    if end == date.max:
+        raise ValueError("The end date must allow a one-day query boundary")
     body = body.strip().lower()
     if body not in BODIES:
         raise ValueError("Choose an allowed natural solar-system body")
@@ -347,26 +387,21 @@ def get_ephemeris(body: str, start: date, end: date, step_days: int = 1) -> dict
               "MAKE_EPHEM": "YES", "EPHEM_TYPE": "OBSERVER", "CENTER": "'500@399'",
               "START_TIME": str(start), "STOP_TIME": str(end + timedelta(days=1)),
               "STEP_SIZE": f"'{step_days} d'", "QUANTITIES": "'2'",
-              "ANG_FORMAT": "DEG", "CSV_FORMAT": "YES"}
+              "ANG_FORMAT": "DEG", "CSV_FORMAT": "YES", "CAL_TYPE": "GREGORIAN",
+              "TIME_DIGITS": "MINUTES"}
     try:
         obj = _jpl(HORIZONS, params)
         report = obj["result"]
-        before, delim, rest = report.partition("$$SOE")
-        table, delim_end, _ = rest.partition("$$EOE")
-        if not (delim and delim_end):
-            return result("error", source="jpl_horizons", warnings=["Horizons returned no valid ephemeris table."])
-        rows = [list(map(str.strip, row)) for row in csv.reader(table.strip().splitlines()) if row]
-        # Horizons STOP_TIME is inclusive; omit the extra end-boundary sample.
-        if rows and rows[-1][0].split()[0] == (end + timedelta(days=1)).strftime("%Y-%b-%d"):
-            rows.pop()
-        # Include the original column headings; the upstream inserts marker columns.
-        heading = next((x.strip() for x in reversed(before.splitlines()) if "Date__" in x), "")
-        values = [{"valid_at": r[0], "ra_deg": float(r[3]), "dec_deg": float(r[4])}
-                  for r in rows if len(r) >= 5 and r[3] not in ("", "n.a.") and r[4] not in ("", "n.a.")]
+        signature = obj["signature"]
+        if signature.get("source") != "NASA/JPL Horizons API":
+            raise ValueError("Unexpected Horizons response signature")
+        values, columns = _horizons_observer_rows(report, BODIES[body], start, end, step_days)
         return result("success" if values else "empty", source="jpl_horizons", body=body, frame="geocentric apparent",
+                      observer="Earth geocentre (399)", calendar="Gregorian", angle_units="deg",
                       time_scale="UT (Horizons observer output)", source_url=HORIZONS+"?"+urlencode(params),
-                      upstream_columns=next(csv.reader([heading]), []), results=values,
-                      upstream_signature=obj.get("signature"))
+                      upstream_columns=columns, results=values, upstream_signature=signature,
+                      credit="NASA/JPL Horizons",
+                      warnings=["Apparent sky position of a natural body, not a ground-based pointing solution."])
     except (UpstreamError, KeyError, TypeError, AttributeError, ValueError) as exc:
         return _error("jpl_horizons", exc)
 

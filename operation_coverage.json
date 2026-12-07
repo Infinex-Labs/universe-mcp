@@ -170,8 +170,9 @@
   },
   "jpl_horizons": {
     "tool": "get_ephemeris",
-    "coverage": "Natural bodies, geocentric RA/Dec",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "Bounded geocentric apparent RA/Dec for natural bodies. Historical Mars verified against original Horizons text format. Gregorian date, UT and degree metadata; no spacecraft.",
+    "stage": "verified_public_subset",
+    "fixture": "docs/jpl-horizons-verification.md"
   },
   "heasarc": {
     "tool": "query_scientific_catalogue",
