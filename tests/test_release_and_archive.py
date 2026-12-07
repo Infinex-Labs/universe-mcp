@@ -31,8 +31,9 @@ class ArchiveAndReleaseTests(unittest.TestCase):
             search_pds_collections(target='urn:nasa:pds:context:target:planet.mars") OR x')
     @patch("archive_tools.http_json")
     def test_metadata_never_returns_maintainer_email(self,fetch):
-        fetch.return_value={"success":True,"result":{"results":[{"id":"1","name":"dust","title":"Dust",
-                                  "license_title":"Not specified","maintainer_email":"test@example.invalid"}]}}
+        fetch.return_value={"success":True,"result":{"count":1,"results":[
+            {"id":"cd05a161-3172-4e80-9654-a9e11fbbd3c6","name":"dust","title":"Dust",
+             "license_title":"Not specified","maintainer_email":"test@example.invalid"}]}}
         r=a.search_nasa_datasets("cosmic dust",limit=1)
         self.assertEqual(r["results"][0]["license"],"Not specified")
         self.assertNotIn("test@example.invalid",json.dumps(r))
