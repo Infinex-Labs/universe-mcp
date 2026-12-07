@@ -63,7 +63,11 @@
       "note": "Named historical Flevoland GRD_HD metadata and unsigned archive identity matched; anonymous HEAD denied and no bytes read. Copernicus data-use credit separate from archive sign-in. No general ASF or HyP3 restriction claim."
     },
     "isro_bhoonidhi": {
-      "status": "pending"
+      "status": "account_restricted",
+      "reviewed_at": "2026-12-07",
+      "restriction_evidence": "https://bhoonidhi.nrsc.gov.in/bhoonidhi-api/index.html ; https://bhoonidhi.nrsc.gov.in/bhoonidhi/registration.html ; docs/bhoonidhi-access.md ; tests/live_bhoonidhi_access.py",
+      "supported_fallback": "Official Bhoonidhi portal for eligible users and its terms and API docs; MCP preflight links to all three without soliciting credentials.",
+      "note": "One-day bounded EOS-06 ocean-colour search without credentials returned 401 UNAUTHORIZED / invalid session. No authenticated catalogue results, granule bytes or rights verified. This does not assert that every product is protected or paid."
     },
     "jaxa_gportal": {
       "status": "account_restricted",
