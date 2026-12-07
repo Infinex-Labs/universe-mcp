@@ -8,9 +8,9 @@ from auth_rules import provider_access
 from core import UpstreamError, http_json, remember, result, upstream_result
 
 SOURCE = "eumetsat"
-SEARCH = "https://api.eumetsat.int/data/search-products/1.0.0/os"
-BROWSE = "https://api.eumetsat.int/data/browse/1.0.0/collections/"
-DOCS = "https://api.eumetsat.int/data/browse/1.0.0/swagger.json"
+SEARCH = "https://api.eumetsat.int/data/search-products/2.0.0/os"
+BROWSE = "https://api.eumetsat.int/data/browse/2.0.0/collections/"
+DOCS = "https://user.eumetsat.int/api-definitions/data-store-browse-api"
 COLL = re.compile(r"EO:EUM:DAT:[A-Z0-9:_-]{1,48}", re.ASCII)
 PROD = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:+-]{0,239}", re.ASCII)
 
