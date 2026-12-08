@@ -1,4 +1,7 @@
 {
+  "project_license": {
+    "status": "pending"
+  },
   "providers": {
     "earthdata_cmr": {
       "status": "account_restricted",
