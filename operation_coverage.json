@@ -258,8 +258,8 @@
   },
   "nasa_osdr": {
     "tool": "search_space_biology",
-    "coverage": "Public mission metadata only",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "One historical NASA CRS-8 cargo mission identifier and start/end dates only; no repository study or asset access.",
+    "stage": "verified_public_subset"
   },
   "nasa_ntrs": {
     "tool": "search_technical_reports",

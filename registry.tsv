@@ -38,7 +38,7 @@ spdf	heliophysics	public	https://cdaweb.gsfc.nasa.gov/WebServices/	json	https://
 gwosc	astronomy	public	https://gwosc.org/api/	json	https://gwosc.org/api/v2/events/GW150914	name=GW150914
 icecube	astronomy	public_subset	https://icecube.wisc.edu/science/data-releases/	json	https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/MMIIZA	data.latestVersion.datasetPersistentId
 breakthrough_listen	astronomy	public_subset	https://breakthroughinitiatives.org/opendatasearch	fits	https://seti.berkeley.edu/assets/files/ucb-amp194.fits	SIMPLE  =
-nasa_osdr	space_biology	public_subset	https://www.nasa.gov/osdr-api/	json	https://osdr.nasa.gov/geode-py/ws/api/mission/SpaceX-8	identifier
+nasa_osdr	space_biology	public_subset	https://www.nasa.gov/osdr-api/	manual		
 nasa_ntrs	literature	public_subset	https://ntrs.nasa.gov/api/openapi/	json	https://ntrs.nasa.gov/api/citations/search?q=Apollo&page.size=1	results.0.id
 arxiv	literature	public	https://info.arxiv.org/help/api/user-manual.html	xml	https://export.arxiv.org/api/query?id_list=astro-ph/9805201&max_results=1	feed/entry
 nasa_ads	literature	key	https://ui.adsabs.harvard.edu/help/api/			

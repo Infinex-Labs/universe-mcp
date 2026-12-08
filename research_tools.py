@@ -7,7 +7,7 @@ import iss_catalogue
 import csv
 import io
 import re
-from datetime import date
+from datetime import date,datetime
 from typing import Any,Literal
 from urllib.parse import quote
 from defusedxml.ElementTree import fromstring
@@ -31,7 +31,8 @@ _ICE_ORIGINALS = {
     (13597946, "3.1", 4834042): "41524be76468a445266c295494d2fcc48319b0c7d75cf3ef959d49f25e716cf0",
     (10218360, "2.0", 3763900): "23d633925cb22cccb9530376b1de51ccd3fa2696fc49c1955bc8a9dafef035a0",
 }
-_OSDR="https://osdr.nasa.gov/geode-py/ws/api/mission/"
+_OSDR_CRS8="https://osdr.nasa.gov/geode-py/ws/api/mission/SpaceX-8"
+_CRS8_NASA="https://www.nasa.gov/commercial-resupply-media-resources-2/"
 _TAP={
  "gaia_dr3":{"source":"gaia","endpoint":"https://gea.esac.esa.int/tap-server/tap/sync",
               "table":"gaiadr3.gaia_source","cols":",".join(gaia_dr3.ESA_COLS),"ra":"ra","dec":"dec"},
@@ -365,17 +366,26 @@ def search_particle_observations(provider:Literal["icecube","pierre_auger"]="ice
     except (KeyError,TypeError,ValueError,AttributeError):
         return result("unexpected_response",source=provider,results=[])
 
-def search_space_biology(mission:str="SpaceX-8")->dict[str,Any]:
-    """Discover non-sensitive, released mission catalogue metadata only; no sequences or protocols."""
-    if not re.fullmatch(r"(SpaceX-[0-9]{1,2}|STS-[0-9]{2,3}|ISS)",mission):raise ValueError("Use a public OSDR mission identifier")
+def search_space_biology(mission:Literal["SpaceX-8"]="SpaceX-8")->dict[str,Any]:
+    """Return only public historical CRS-8 cargo mission identity and dates, not studies."""
+    source="nasa_osdr"
+    if mission != "SpaceX-8":
+        return result("out_of_scope",source=source,results=[])
     try:
-        data=http_json(_OSDR+quote(mission))
-        if data.get("identifier")!=mission:return result("unexpected_response",source="nasa_osdr",results=[])
-        public={k:data.get(k) for k in ("identifier","title","name","startDate","endDate","launchDate","landingDate")}
-        return _rows("nasa_osdr",[_record("nasa_osdr",mission,source_url="https://osdr.nasa.gov/bio/repo/",
-                     title=public.get("title") or public.get("name") or mission,native=public)],
-                     warnings=["Mission metadata only. Experiment files and protocols are not downloaded or returned."])
-    except UpstreamError as e:return upstream_result(e,"nasa_osdr")
+        data=http_json(_OSDR_CRS8,cap=65536,cache=False)
+        if not isinstance(data,dict) or data.get("identifier")!="SpaceX-8":
+            raise ValueError
+        start,end=(datetime.strptime(data.get(k),"%m/%d/%Y").date().isoformat()
+                   for k in ("startDate","endDate"))
+        if (start,end)!=("2016-04-08","2016-05-11"):
+            raise ValueError
+        row=_record(source,mission,source_url=_CRS8_NASA,
+                    title="SpaceX CRS-8 cargo resupply mission",mission_start_date=start,
+                    mission_end_date=end,attribution="NASA Open Science Data Repository",
+                    access="public_transport_metadata_only")
+        return _rows(source,[row],warnings=["Historical mission identity and transport dates only."])
+    except UpstreamError as e:return upstream_result(e,source)
+    except (TypeError,ValueError):return result("unexpected_response",source=source,results=[])
 
 def search_orbital_objects(object_name:Literal["iss"]="iss")->dict[str,Any]:
     """Show the public ISS catalogue identity and observation epoch for education."""

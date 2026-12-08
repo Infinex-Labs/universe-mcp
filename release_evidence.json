@@ -299,7 +299,12 @@
       "note": "Representative released public product only. Does not confirm giant filterbank files, separate PSRFITS release rights, or a general search API."
     },
     "nasa_osdr": {
-      "status": "pending"
+      "status": "tested",
+      "tested_at": "2026-12-08",
+      "query_evidence": "tests/live_osdr_crs8.py: local MCP returned the exact anonymous public historical CRS-8 transport record ID and the two corroborated dates.",
+      "representative_asset_evidence": "The original public NASA OSDR mission JSON contained the verified identifier and calendar fields. The catalogue JSON is the only verified product here; the adapter does not return any other fields or fetch files.",
+      "rights_evidence": "https://www.nasa.gov/commercial-resupply-media-resources-2/ ; https://www.nasa.gov/news-release/critical-nasa-science-returns-to-earth-aboard-spacex-dragon-spacecraft/ ; https://www.nasa.gov/osdr-api/",
+      "note": "One named historical cargo mission. Retain only factual calendar dates and identity, with NASA attribution; do not claim rights for, save, or republish the raw record or any underlying archive asset."
     },
     "nasa_ntrs": {
       "status": "tested",
