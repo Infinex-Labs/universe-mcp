@@ -405,14 +405,20 @@
       "note": "Fresh isolated Python 3.12 requirements installation on the sanitized ALMA baseline; 153 unit tests and real SDK stdio smoke pass."
     },
     "local_codex": {
-      "status": "pending",
-      "partial_evidence": "docs/local-verification.md#codex",
-      "note": "Fresh isolated Codex home and real local stdio registration/tool inventory pass on the installed CLI. Direct tool call blocked by managed platform sandbox while creating a clean ephemeral Codex thread. No auth or model access attempted."
+      "status": "verified",
+      "evidence": "docs/local-verification.md#codex",
+      "transport": "stdio",
+      "client_version": "Codex CLI 0.172.0",
+      "tool_call": "calculate_redshift_distance",
+      "note": "Native local session invoked the tool on the Mac fix and returned 0 and 475.87181347297934 Mpc. Interactive session used merged dev a66a446f6a62a881cb02aeca77de4e929abec5eb."
     },
     "local_claude_code": {
-      "status": "pending",
-      "note": "Actual Claude Code validated the manifest and discovered the plugin server and skill. The managed test environment did not reach a Claude model-level tool call, so the client acceptance check is pending.",
-      "partial_evidence": "docs/local-verification.md#claude-code"
+      "status": "verified",
+      "evidence": "docs/local-verification.md#claude-code",
+      "transport": "stdio",
+      "client_version": "Claude Code 2.1.339",
+      "tool_call": "calculate_redshift_distance",
+      "note": "Native local session invoked the tool on the Mac fix and returned 0 and 475.87181347297934 Mpc. Tested the exact science-worker patch from PR #35 prior to its squash merge."
     }
   }
 }
