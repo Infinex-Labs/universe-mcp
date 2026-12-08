@@ -98,7 +98,7 @@ The [Auger Open Data terms](https://opendata.auger.org/) state CC BY-SA 4.0 for 
 
 ## Release status
 
-See ACCESS.md, operation_coverage.json, and release_evidence.json for verified and incomplete provider routes and reuse limits. The release requires a project-level code license, a clean local installation, successful real stdio calls in Claude Code and Codex, and provider/science evidence. A third-party notice is not a license for this project, and the project license does not change provider data terms. No cloud deployment or Claude Web connector is required. The separate local loopback HTTP/ASGI code is experimental and not required for use. Do not expose it directly to the internet.
+See ACCESS.md, operation_coverage.json, and release_evidence.json for verified and incomplete provider routes and reuse limits. The release requires a project-level code license, a clean local installation, successful real stdio calls in Claude Code and Codex, and provider/science evidence. The project code is available under the [MIT License](LICENSE), copyright 2026 Infinex Labs. Third-party notices and provider data terms remain separate. No cloud deployment or Claude Web connector is required. The separate local loopback HTTP/ASGI code is experimental and not required for use. Do not expose it directly to the internet.
 
 Run `.venv/bin/python release_check.py` to see missing evidence. It does not deploy or contact any service. See [local client verification](docs/local-verification.md) for what was actually tested.
 
