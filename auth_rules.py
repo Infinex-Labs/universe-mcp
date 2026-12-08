@@ -36,6 +36,7 @@ def provider_access(source: str, operation: Operation, route: str | None = None)
     local_var=LOCAL_CONFIG.get((source, resolved)) if operation=="search" else None
     public_adapter = (source, resolved, operation) in {("usgs_earthexplorer", "landsatlook_stac", "search"), ("jaxa_gportal","gportal","search"), ("eumetsat","datastore_v2","search"), ("breakthrough_listen","frb121102_table2","search"), ("breakthrough_listen","frb121102_table2","download"), ("icecube","heasarc_icecubepsc","search")}
     public_adapter = public_adapter or (source,resolved,operation) in {
+        ("nasa_osdr","public_subset","search"),
         ("nasa_exoplanet_archive","public_subset","search"),
         ("sdss","dr17_legacy_lite","search"), ("sdss","dr17_legacy_lite","download"),
         ("moon_trek","lro_wac_wmts","search"), ("moon_trek","lro_wac_wmts","download"),

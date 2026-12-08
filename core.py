@@ -169,6 +169,12 @@ def lookup(stable_id):
         station=record.get("station")
         if not isinstance(station,str) or not re.fullmatch(r"US[A-Z0-9]{9}",station):
             return None
+    if record and record.get("source")=="nasa_osdr":
+        transport_keys={"source","product_id","record_id","source_url","title","mission_start_date",
+                        "mission_end_date","attribution","access"}
+        if (set(record)!=transport_keys or record.get("access")!="public_transport_metadata_only"
+                or record.get("product_id")!="SpaceX-8"):
+            return None
     return record
 
 def public_byte_range(url,start,length,timeout=7):
