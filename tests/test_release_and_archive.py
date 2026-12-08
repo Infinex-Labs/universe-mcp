@@ -9,7 +9,8 @@ import archive_tools as a
 class ArchiveAndReleaseTests(unittest.TestCase):
     def test_release_gates_default_red(self):
         failed=assess({}, {})
-        self.assertEqual(len(failed),46+len(SCENARIOS))
+        self.assertEqual(len(failed),47+len(SCENARIOS))
+        self.assertIn("project_license: maintainer-approved software license pending",failed)
         self.assertIn("local_clean_install: acceptance not verified",failed)
         self.assertIn("local_claude_code: acceptance not verified",failed)
         self.assertIn("local_codex: acceptance not verified",failed)

@@ -1,6 +1,6 @@
 # Universe MCP
 
-Universe MCP is a local-first, open-source project in development. This snapshot is runnable locally, but is not a stable release. Keep all 46 required provider entries visible. Differences among a published directory, an integrated route, a live sample, a complete scientific workflow, and permission to redistribute are tracked separately.
+Universe MCP is a local-first project under development for an open-source release. This snapshot is runnable locally, but is not a stable release. Keep all 46 required provider entries visible. Differences among a published directory, an integrated route, a live sample, a complete scientific workflow, and permission to redistribute are tracked separately.
 
 ## Quickstart (macOS or Linux)
 
@@ -94,7 +94,7 @@ The [Auger Open Data terms](https://opendata.auger.org/) state CC BY-SA 4.0 for 
 
 ## Release status
 
-See ACCESS.md, operation_coverage.json, and release_evidence.json for verified and incomplete provider routes and reuse limits. Local clean installation, successful real stdio calls in Claude Code and Codex, and provider/science evidence are the release gates. No cloud deployment or Claude Web connector is required. The separate local loopback HTTP/ASGI code is experimental and not required for use. Do not expose it directly to the internet.
+See ACCESS.md, operation_coverage.json, and release_evidence.json for verified and incomplete provider routes and reuse limits. The release requires a project-level code license, a clean local installation, successful real stdio calls in Claude Code and Codex, and provider/science evidence. A third-party notice is not a license for this project, and the project license does not change provider data terms. No cloud deployment or Claude Web connector is required. The separate local loopback HTTP/ASGI code is experimental and not required for use. Do not expose it directly to the internet.
 
 Run `.venv/bin/python release_check.py` to see missing evidence. It does not deploy or contact any service. See [local client verification](docs/local-verification.md) for what was actually tested.
 
