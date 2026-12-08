@@ -28,3 +28,20 @@ jobs:
       - run: python tests/smoke_universe_plugin.py
       - run: python tests/smoke_http.py
       - run: python tests/smoke_staging.py
+
+  macos-science-worker:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_science.py -v
+      - run: python tests/smoke_mcp.py
