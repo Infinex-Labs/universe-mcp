@@ -7,8 +7,11 @@ Universe MCP is a local-first project under development for an open-source relea
 You need Python 3.12 and either Claude Code or Codex. Live archive queries
 also need outbound HTTPS.
 
+For the current preview, clone `dev`. The default `main` branch contains
+the initial snapshot, not this preview.
+
 ```sh
-git clone https://github.com/Infinex-Labs/universe-mcp.git
+git clone --branch dev https://github.com/Infinex-Labs/universe-mcp.git
 cd universe-mcp
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
@@ -37,8 +40,9 @@ path followed by `--transport`, `stdio`. Make sure paths still point
 to this checkout if you move it. The client starts MCP as needed; don't
 start a second server or deploy anything. Live data need outbound HTTPS.
 
-Try asking: “Use Universe MCP to find calibrated Andromeda images in
-optical and near-infrared; include the original source references.”
+For a quick setup check, [run one offline calculation through your client](docs/local-verification.md#run-one-real-tool-in-each-client).
+Then try: “Use Universe MCP to find calibrated Andromeda images in optical
+and near-infrared; include the original source references.”
 
 Credentials belong in environment or secure configuration, not in prompts or MCP call parameters. See CREDENTIALS.md and credential_matrix.csv. FIRMS and NOAA CDO have local token-backed adapters. USGS M2M has a separate local opt-in scene-metadata adapter validated with synthetic credentials only. Remaining protected routes are preflight or documentation.
 

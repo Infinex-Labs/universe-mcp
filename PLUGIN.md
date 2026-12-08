@@ -26,7 +26,9 @@ claude --plugin-dir "$PWD"
 ```
 
 On first use, Claude Code can ask you to trust the checkout. Review it before approving.
-Inside Claude Code, check `/mcp` for the Universe server. Then try:
+Inside Claude Code, check `/mcp` for the Universe server. For a quick connection
+check, [run the offline calculation through Claude Code](docs/local-verification.md#run-one-real-tool-in-each-client).
+To try the skill, ask:
 
 - `/universe-mcp:universe-research What public Mars science imagery can I use? Cite a source and distinguish the science product from a preview.`
 - `/universe-mcp:universe-research Find calibrated optical and near-infrared data for Andromeda. What can I compare reliably?`
