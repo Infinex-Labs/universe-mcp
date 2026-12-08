@@ -137,3 +137,33 @@ class ScienceTests(unittest.TestCase):
             _invoke(connection,"sample",{})
         connection.send.assert_called_once_with(("ok",{"results":{}}))
         connection.close.assert_called_once()
+
+
+class ScienceWorkerMemoryTests(unittest.TestCase):
+    @patch("science_worker.sys.platform","darwin")
+    @patch("science_worker._darwin_rss_bytes",return_value=3_000_000_001)
+    def test_macos_watchdog_stops_worker_over_budget(self, rss):
+        from unittest.mock import Mock
+        from science_worker import _await_worker
+        process=Mock(pid=42)
+        receiver=Mock()
+        receiver.poll.return_value=False
+        with self.assertRaisesRegex(ScienceError,"memory budget"):
+            _await_worker(receiver,process,1)
+        rss.assert_called_once_with(42)
+        process.kill.assert_called_once_with()
+
+    @patch("science_worker.sys.platform","darwin")
+    @patch("resource.getrusage")
+    @patch("resource.setrlimit")
+    @patch("science_worker.science",return_value={"results":{}})
+    def test_macos_worker_rejects_completed_over_budget_result(self, science, cap, usage):
+        import resource
+        from unittest.mock import Mock, call
+        from science_worker import _invoke
+        usage.return_value.ru_maxrss=3_000_000_001
+        connection=Mock()
+        with patch.dict("os.environ"):
+            _invoke(connection,"test",{})
+        self.assertEqual(cap.call_args_list,[call(resource.RLIMIT_CPU,(20,22)),call(resource.RLIMIT_CORE,(0,0))])
+        connection.send.assert_called_once_with(("invalid","Analysis exceeded its memory budget."))

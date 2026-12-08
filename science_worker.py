@@ -2,8 +2,14 @@
 import io
 import multiprocessing as mp
 import os
+import subprocess
+import sys
+import time
 from math import isfinite
 from datetime import date, datetime, timezone
+
+_MEMORY_BUDGET_BYTES=3_000_000_000
+_DARWIN_RSS_POLL_SECONDS=.1
 
 class ScienceError(ValueError): pass
 
@@ -351,11 +357,17 @@ def _invoke(pipe,op,params):
         import resource
         resource.setrlimit(resource.RLIMIT_CPU,(20,22))
         resource.setrlimit(resource.RLIMIT_CORE,(0,0))
-        resource.setrlimit(resource.RLIMIT_AS,(3_000_000_000,3_000_000_000))
+        # Darwin rejects RLIMIT_AS. Keep CPU and core limits and use a resident-memory
+        # watchdog there; Linux retains its kernel-enforced virtual-memory limit.
+        if sys.platform!="darwin":
+            resource.setrlimit(resource.RLIMIT_AS,(_MEMORY_BUDGET_BYTES,_MEMORY_BUDGET_BYTES))
         os.environ["OPENBLAS_NUM_THREADS"]="1"
         os.environ["OMP_NUM_THREADS"]="1"
         os.environ["MKL_NUM_THREADS"]="1"
-        message=("ok",science(op,params))
+        value=science(op,params)
+        if sys.platform=="darwin" and resource.getrusage(resource.RUSAGE_SELF).ru_maxrss>_MEMORY_BUDGET_BYTES:
+            raise ScienceError("Analysis exceeded its memory budget.")
+        message=("ok",value)
     except ScienceError as e: message=("invalid",str(e))
     except MemoryError: message=("invalid","Analysis exceeded its memory budget.")
     except ImportError: message=("unavailable","Install the declared science dependencies in the worker environment.")
@@ -369,13 +381,45 @@ def _invoke(pipe,op,params):
     finally:
         pipe.close()
 
+def _darwin_rss_bytes(pid):
+    # macOS ps reports RSS in KiB. The absolute path avoids caller PATH overrides.
+    row=subprocess.run(["/bin/ps","-o","rss=","-p",str(pid)],
+                       capture_output=True,text=True,timeout=.5)
+    if row.returncode==1 and not row.stdout.strip() and not row.stderr.strip():
+        return None  # The process can exit between poll and ps.
+    try:
+        row.check_returncode()
+        return int(row.stdout.strip())*1024
+    except (ValueError,subprocess.SubprocessError) as exc:
+        raise ScienceError("Could not check analysis worker memory use.") from exc
+
+def _await_worker(receiver,proc,timeout):
+    if sys.platform!="darwin":
+        return receiver.poll(timeout)
+    deadline=time.monotonic()+timeout
+    while (remaining:=deadline-time.monotonic())>0:
+        if receiver.poll(min(remaining,_DARWIN_RSS_POLL_SECONDS)):
+            return True  # Worker also checks its peak RSS before sending.
+        if time.monotonic()>=deadline:
+            return False
+        try:
+            rss=_darwin_rss_bytes(proc.pid)
+        except (OSError,subprocess.TimeoutExpired) as exc:
+            raise ScienceError("Could not check analysis worker memory use.") from exc
+        if rss is None and proc.is_alive():
+            raise ScienceError("Could not check analysis worker memory use.")
+        if rss is not None and rss>_MEMORY_BUDGET_BYTES:
+            proc.kill()
+            raise ScienceError("Analysis exceeded its memory budget.")
+    return False
+
 def execute(op,params,timeout=25):
     ctx=mp.get_context("spawn")
     receiver,sender=ctx.Pipe(False)
     proc=ctx.Process(target=_invoke,args=(sender,op,params),daemon=True)
     proc.start();sender.close()
     try:
-        if not receiver.poll(timeout): raise ScienceError("Analysis timed out; use a smaller subset")
+        if not _await_worker(receiver,proc,timeout): raise ScienceError("Analysis timed out; use a smaller subset")
         try: status,value=receiver.recv()
         except EOFError:raise ScienceError("Worker stopped before returning a result") from None
         if status!="ok":raise ScienceError(value)
