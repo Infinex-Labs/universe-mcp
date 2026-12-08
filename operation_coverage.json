@@ -120,7 +120,7 @@
   },
   "esasky": {
     "tool": "get_archive_access",
-    "coverage": "Official programmatic guidance; representative observation search not yet verified",
+    "coverage": "Official ESASky guidance and opt-in links to verified optical/near-infrared routes at separate archives. Native observations remain unverified.",
     "stage": "preflight_or_link_out_only"
   },
   "nasa_open_apis": {

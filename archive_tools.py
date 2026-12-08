@@ -279,9 +279,25 @@ def get_archive_access(source:Literal["usgs_earthexplorer","isro_bhoonidhi","jax
     """Describe provider access explicitly when an authorized data path is not yet configured."""
     from auth_rules import provider_access
     if source=="esasky":
-        return result("source_verification_pending",source=source,
+        return result("source_verification_pending",source=source,operation=operation,
                       source_url="https://www.cosmos.esa.int/web/esdc/esasky-programmatic-access",
-                      warnings=["Public ESASky is in scope. A representative observation query from the current environment remains unverified."])
+                      portal_url="https://sky.esa.int/",
+                      suggested_alternatives=[
+                          {
+                              "source":"mast","wavelength":"optical",
+                              "tool":"get_calibrated_sky_image",
+                              "example_arguments":{"ra_deg":10.68470833,"dec_deg":41.26875,"band":"ps1_r"},
+                              "coverage":"Public Pan-STARRS1 survey cutout; not DSS2 or an ESA observation.",
+                          },
+                          {
+                              "source":"irsa","wavelength":"near-infrared",
+                              "tool":"get_calibrated_sky_image",
+                              "example_arguments":{"ra_deg":10.68470833,"dec_deg":41.26875,"band":"2mass_ks"},
+                              "coverage":"Public 2MASS All-Sky Atlas imagery; not Herschel far-infrared data.",
+                          },
+                      ],
+                      warnings=["ESASky observation search and original data are unverified. "
+                                "The alternatives are separate archives, not automatic substitutes."])
     d=provider_access(source,operation)
     if source=="isro_bhoonidhi":
         d["portal_url"]="https://bhoonidhi.nrsc.gov.in/bhoonidhi/home.html"
