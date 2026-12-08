@@ -1,6 +1,9 @@
 {
   "project_license": {
-    "status": "pending"
+    "status": "approved",
+    "spdx": "MIT",
+    "copyright_holder": "Infinex Labs",
+    "sha256": "9a29bb7a213afd1ff451732770790b59f6f5014ba16b305f65391be8957537e8"
   },
   "providers": {
     "earthdata_cmr": {
