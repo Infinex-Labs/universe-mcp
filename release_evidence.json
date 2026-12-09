@@ -138,11 +138,15 @@
       "reviewed_at": "2026-12-06",
       "restriction_evidence": "https://www.cosmos.esa.int/web/esdc/terms-and-conditions ; https://gea.esac.esa.int/archive/documentation/GDR3/Miscellaneous/sec_credit_and_citation_instructions/ ; test_reports/staging-gaia.txt",
       "supported_fallback": "Link to the official Gaia DR3 archive and cite ESA/Gaia/DPAC. Local opt-in noncommercial research or education can read one exact DR3 main-catalogue row, subject to ESA endpoint availability.",
-      "note": "The licensed scope is the named Gaia DR3 Main Source Catalogue, not all ESA data. Live original ESA TAP CSV agreed with the official independent CDS/CfA view within the latter’s rounding. No hosted redistribution, bulk file, commercial permission, or general cone latency claimed. See test_reports/live-gaia-dr3.jsonl. The exact local MCP lookup passed after the transport deadline was bounded at 21 seconds; the first attempt timed out."
+      "note": "The licensed scope is the named Gaia DR3 Main Source Catalogue, not all ESA data. Live original ESA TAP CSV agreed with the official independent CDS/CfA view within the latter\u2019s rounding. No hosted redistribution, bulk file, commercial permission, or general cone latency claimed. See test_reports/live-gaia-dr3.jsonl. The exact local MCP lookup passed after the transport deadline was bounded at 21 seconds; the first attempt timed out."
     },
     "esasky": {
-      "status": "pending",
-      "note": "Official TAP sync endpoint returned HTTP 503 on this live retry; no query or asset acceptance claimed."
+      "status": "tested",
+      "tested_at": "2026-12-09T06:15:20Z",
+      "query_evidence": "Actual local MCP stdio called get_esasky_cheops_sample; official ESASky TAP matched CHEOPS observation 1546059 and target HD_209458.",
+      "representative_asset_evidence": "ESA-linked CHEOPS FITS: 135360 bytes, SHA-256 4c3b6f1c34fddbfc5b4aa7a68cf37424005d75500ad7e5f7e8b22880a4e4dbae, header matches the observation and 830 light-curve rows. No archive bytes bundled.",
+      "rights_evidence": "ESA CHEOPS publication and acknowledgement guidance: https://www.cosmos.esa.int/web/cheops-guest-observers-programme/publication-guidelines. Public scoped verification only; no redistribution grant asserted.",
+      "note": "One CHEOPS science product via native ESASky TAP and its official linked asset. ESASky general search and HST assets not verified."
     },
     "nasa_open_apis": {
       "status": "tested",
@@ -163,7 +167,7 @@
     "nasa_pds": {
       "status": "tested",
       "query_evidence": "test_reports/live-insight-policy-recheck.jsonl: live PDS exact URN resolving native v3.1 and original sample; archive DOI included.",
-      "representative_asset_evidence": "test_reports/live-insight-policy-recheck.jsonl: separate native original label SHA-256 and verified HTTP 206 range 0–330 of 27,624,929-byte table.",
+      "representative_asset_evidence": "test_reports/live-insight-policy-recheck.jsonl: separate native original label SHA-256 and verified HTTP 206 range 0\u2013330 of 27,624,929-byte table.",
       "rights_evidence": "https://science.data.nasa.gov/about/license ; https://pds-geosciences.wustl.edu/missions/insight/insight_dois.htm",
       "tested_at": "2026-12-06",
       "note": "Representative public original InSight Mars RAD under NASA-led archive policy; exact v3.1 label checked for absence of a separate restrictive license marker. Not permission for all PDS datasets or all DLR/IP products, or a calibrated temperature claim."
@@ -228,7 +232,7 @@
       "status": "tested",
       "tested_at": "2026-12-06",
       "query_evidence": "test_reports/live-alma-dsharp.jsonl: exact project and source identity from the official DSHARP ALMA release, original eight-column profile, scoped acknowledgement and stable record.",
-      "representative_asset_evidence": "test_reports/live-alma-dsharp.jsonl: revised AS 209 original profile byte-for-byte matched two official ALMA mirrors and four rows were checked in MCP. Native calibrated Stokes-I FITS header and 3×3 sample matched official NRAO byte ranges; 32,652 bounded bytes, not a complete original copy.",
+      "representative_asset_evidence": "test_reports/live-alma-dsharp.jsonl: revised AS 209 original profile byte-for-byte matched two official ALMA mirrors and four rows were checked in MCP. Native calibrated Stokes-I FITS header and 3\u00d73 sample matched official NRAO byte ranges; 32,652 bounded bytes, not a complete original copy.",
       "rights_evidence": "https://almascience.eso.org/almadata/lp/DSHARP/ ; https://almascience.eso.org/alma-data/publication-acknowledgement ; https://almascience.eso.org/alma-data/alma-data-b-1",
       "note": "Scope is officially released DSHARP Cycle 4 project 2016.1.00484.L, AS 209 continuum radial profile and native FITS samples only. Use ALMA project acknowledgement and named DSHARP papers. No broad commercial license or raw visibility/proprietary download claimed."
     },
@@ -291,7 +295,7 @@
     "icecube": {
       "status": "tested",
       "tested_at": "2026-12-07",
-      "query_evidence": "tests/live_icecube_originals.py verifies exact published IceTracks DR2 3.1 and 2008–2018 2.0 Dataverse records and events-directory IDs over local MCP.",
+      "query_evidence": "tests/live_icecube_originals.py verifies exact published IceTracks DR2 3.1 and 2008\u20132018 2.0 Dataverse records and events-directory IDs over local MCP.",
       "representative_asset_evidence": "tests/live_icecube_originals.py verifies both origin IC40_exp.csv files, independent byte sizes and SHA-256, column identities, 36900 candidate rows in each, and 36506 exactly shared distinct science-field tuples.",
       "rights_evidence": "https://doi.org/10.7910/DVN/MMIIZA ; https://doi.org/10.7910/DVN/VKL316 ; https://icecube.wisc.edu/science/data-releases/",
       "note": "Only those exact CC0 snapshots. Metadata exposes stable citation and release-specific checksum; no original bytes, locators or raw detector traces served. Do not combine overlapping samples or infer sources from catalogue rows."

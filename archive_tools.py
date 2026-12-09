@@ -17,6 +17,7 @@ from ghcn_daily import search_noaa_climate
 from hirise_ard import get_hirise_ard_sample
 from sdss_lite import get_sdss_dr17_optical_spectrum
 from spdf_ace import get_space_plasma_timeseries
+from esasky_cheops import get_esasky_cheops_sample
 from eso_harps import get_eso_harps_spectrum, has_released
 from core import http_json,http_bytes,result,remember,UpstreamError,upstream_result
 
@@ -282,6 +283,7 @@ def get_archive_access(source:Literal["usgs_earthexplorer","isro_bhoonidhi","jax
         return result("source_verification_pending",source=source,operation=operation,
                       source_url="https://www.cosmos.esa.int/web/esdc/esasky-programmatic-access",
                       portal_url="https://sky.esa.int/",
+                      scoped_sample_tool="get_esasky_cheops_sample",
                       suggested_alternatives=[
                           {
                               "source":"mast","wavelength":"optical",
@@ -296,7 +298,7 @@ def get_archive_access(source:Literal["usgs_earthexplorer","isro_bhoonidhi","jax
                               "coverage":"Public 2MASS All-Sky Atlas imagery; not Herschel far-infrared data.",
                           },
                       ],
-                      warnings=["ESASky observation search and original data are unverified. "
+                      warnings=["General ESASky observation search is unverified; one CHEOPS sample is available as a separate tool. "
                                 "The alternatives are separate archives, not automatic substitutes."])
     d=provider_access(source,operation)
     if source=="isro_bhoonidhi":
@@ -341,5 +343,5 @@ def search_sdss_spectra(specobjid:str="",limit:int=3,release:Literal["dr17","dr2
 def register(mcp):
     for f in (search_nasa_datasets,search_noaa_climate,get_gibs_tile,get_sdo_observation,
               get_space_plasma_timeseries,search_vizier,get_eumetsat_collection,get_nasa_image,
-              get_moon_trek_tile,get_cmb_map_reference,search_eso_public_observations,get_eso_harps_spectrum,get_archive_access,search_sdss_spectra,get_sdss_dr17_optical_spectrum,get_hirise_ard_sample):
+              get_moon_trek_tile,get_cmb_map_reference,search_eso_public_observations,get_eso_harps_spectrum,get_archive_access,get_esasky_cheops_sample,search_sdss_spectra,get_sdss_dr17_optical_spectrum,get_hirise_ard_sample):
         mcp.tool(structured_output=True)(f)
