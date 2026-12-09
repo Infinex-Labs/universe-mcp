@@ -3,21 +3,36 @@ from defusedxml.common import DefusedXmlException
 from xml.etree.ElementTree import ParseError
 import heasarc_votable
 import gaia_dr3
+import iss_catalogue
 import csv
 import io
 import re
-from datetime import date
+from datetime import date,datetime
 from typing import Any,Literal
 from urllib.parse import quote
 from defusedxml.ElementTree import fromstring
 from core import http_json,http_bytes,result,remember,lookup,UpstreamError,upstream_result
 from auth_rules import provider_access
+from simbad_provenance import SIMBAD_GUIDANCE, provenance as simbad_provenance
 
 _ARXIV="https://export.arxiv.org/api/query"
+_ARXIV_ID = re.compile(r"(?:[0-9]{4}\.[0-9]{4,5}|[a-z][a-z.\-]{0,30}/[0-9]{7})(?:v[1-9][0-9]{0,3})?", re.ASCII)
+_ARXIV_ENTRY_ID = re.compile(r"https?://arxiv\.org/abs/(.+)", re.ASCII)
 _CROSSREF="https://api.crossref.org/works"
 _GW="https://gwosc.org/api/v2"
 _ICE="https://dataverse.harvard.edu/api/datasets/:persistentId/"
-_OSDR="https://osdr.nasa.gov/geode-py/ws/api/mission/"
+_ICE_RELEASE = {
+    "dr2": ("10.7910/DVN/MMIIZA", 13597946, 2008, 2022),
+    "point_source_2008_2018": ("10.7910/DVN/VKL316", 10218360, 2008, 2018),
+}
+# The digests are snapshots from tests/live_icecube_originals.py, not a
+# claim that the read-only metadata tool downloaded or hashed the event file.
+_ICE_ORIGINALS = {
+    (13597946, "3.1", 4834042): "41524be76468a445266c295494d2fcc48319b0c7d75cf3ef959d49f25e716cf0",
+    (10218360, "2.0", 3763900): "23d633925cb22cccb9530376b1de51ccd3fa2696fc49c1955bc8a9dafef035a0",
+}
+_OSDR_CRS8="https://osdr.nasa.gov/geode-py/ws/api/mission/SpaceX-8"
+_CRS8_NASA="https://www.nasa.gov/commercial-resupply-media-resources-2/"
 _TAP={
  "gaia_dr3":{"source":"gaia","endpoint":"https://gea.esac.esa.int/tap-server/tap/sync",
               "table":"gaiadr3.gaia_source","cols":",".join(gaia_dr3.ESA_COLS),"ra":"ra","dec":"dec"},
@@ -28,7 +43,7 @@ _TAP={
  "heasarc_xmm":{"source":"heasarc","endpoint":"https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync",
                 "table":"xmmmaster","cols":"obsid,name,ra,dec","ra":"ra","dec":"dec"},
  "simbad":{"source":"simbad","endpoint":"https://simbad.idia.ac.za/simbad/sim-tap/sync",
-           "table":"basic","cols":"main_id,ra,dec,otype","ra":"ra","dec":"dec"}
+           "table":"basic","cols":"main_id,ra,dec,otype,coo_bibcode","ra":"ra","dec":"dec"}
 }
 
 def _record(source,rid,**x):
@@ -48,9 +63,11 @@ def _term(text):
     return text.strip()
 
 def search_research_papers(query:str="",provider:Literal["arxiv","crossref","ads"]="arxiv",
-                            limit:int=5,offset:int=0,doi:str="")->dict[str,Any]:
-    """Search public preprint or publication metadata. ADS is link-only for public reuse."""
+                            limit:int=5,offset:int=0,doi:str="",arxiv_id:str="")->dict[str,Any]:
+    """Search public publication metadata or resolve an exact, versioned arXiv ID. ADS is link-only."""
     _bounded(limit,offset)
+    if arxiv_id and (provider!="arxiv" or query or doi or offset or not _ARXIV_ID.fullmatch(arxiv_id)):
+        raise ValueError("Use a valid arXiv ID by itself with provider arxiv and offset zero.")
     if provider=="ads":
         return result("rights_restricted",source="nasa_ads",access=provider_access("nasa_ads","search"),
                       official_search_url="https://ui.adsabs.harvard.edu/",results=[])
@@ -78,29 +95,47 @@ def search_research_papers(query:str="",provider:Literal["arxiv","crossref","ads
                       source_url="https://doi.org/"+quote(identifier,safe="/"),relation=relation,
                       publication_type=item.get("type"),citation={"doi":identifier}))
             return _rows("crossref",rows,next_offset=offset+limit if not doi and len(rows)==limit else None)
-        q=" AND ".join("all:"+word for word in re.findall(r"[A-Za-z0-9-]{2,35}",_term(query))[:10])
-        if not q: raise ValueError("Use searchable alphanumeric keywords")
-        raw=http_bytes(_ARXIV,params={"search_query":q,"start":offset,"max_results":limit,"sortBy":"relevance"},
-                       headers={"Accept":"application/atom+xml"},cap=800000)
-        root=fromstring(raw)
+        if arxiv_id:
+            params={"id_list":arxiv_id,"start":0,"max_results":1}
+        else:
+            q=" AND ".join("all:"+word for word in re.findall(r"[A-Za-z0-9-]{2,35}",_term(query))[:10])
+            if not q: raise ValueError("Use searchable alphanumeric keywords")
+            params={"search_query":q,"start":offset,"max_results":limit,"sortBy":"relevance"}
+        raw=http_bytes(_ARXIV,params=params,headers={"Accept":"application/atom+xml"},cap=800000)
+        root=fromstring(raw,forbid_dtd=True,forbid_entities=True,forbid_external=True)
         ns={"a":"http://www.w3.org/2005/Atom","arxiv":"http://arxiv.org/schemas/atom"}
+        if root.tag != "{http://www.w3.org/2005/Atom}feed":
+            return result("unexpected_response",source="arxiv",results=[])
+        entries=root.findall("a:entry",ns)
+        if arxiv_id and len(entries)>1:
+            return result("unexpected_response",source="arxiv",results=[])
         rows=[]
-        for item in root.findall("a:entry",ns)[:limit]:
-            identifier=item.findtext("a:id",namespaces=ns)
-            if not identifier or "/abs/" not in identifier:continue
-            short=identifier.rsplit("/abs/",1)[-1]
+        for item in entries[:limit]:
+            identifier=item.findtext("a:id",default="",namespaces=ns)
+            match=_ARXIV_ENTRY_ID.fullmatch(identifier)
+            short=match[1] if match else ""
+            if not _ARXIV_ID.fullmatch(short):
+                return result("unexpected_response",source="arxiv",results=[])
+            version_base=re.sub(r"v[1-9][0-9]{0,3}$","",short)
+            if arxiv_id and (short==version_base or arxiv_id not in (short,version_base)):
+                return result("unexpected_response",source="arxiv",results=[])
             archive_doi=item.findtext("arxiv:doi",namespaces=ns)
             rows.append(_record("arxiv",short,title=" ".join((item.findtext("a:title",default="",namespaces=ns)).split()),
                  authors=[a.findtext("a:name",namespaces=ns) for a in item.findall("a:author",ns)[:20]],
                  published_at=item.findtext("a:published",namespaces=ns),doi=archive_doi,
                  source_url="https://arxiv.org/abs/"+quote(short,safe="/"),publication_type="preprint",
-                 citation={"arxiv_id":short,"doi":archive_doi}))
-        return _rows("arxiv",rows,next_offset=offset+limit if len(rows)==limit else None)
+                 citation={"arxiv_id":short,"doi":archive_doi}, rights="check_version_landing_page"))
+        return _rows("arxiv",rows,next_offset=offset+limit if not arxiv_id and len(rows)==limit else None,
+                     warnings=["arXiv metadata does not license the PDF. Check the exact version landing page.",
+                               "The DOI is as reported by arXiv. Cross-check against the work before citing."])
     except UpstreamError as e:
         return upstream_result(e,provider)
+    except (ParseError,DefusedXmlException):
+        return result("unexpected_response",source=provider,results=[])
     except (KeyError,ValueError,TypeError) as e:
         if isinstance(e,ValueError):raise
         return result("unexpected_response",source=provider,results=[])
+
 
 _DOI = re.compile(r"10\.\d{4,9}/[-._;()/:A-Za-z0-9]{1,140}", re.ASCII)
 _DATACITE = "https://api.datacite.org/dois"
@@ -218,8 +253,11 @@ def query_scientific_catalogue(catalogue:Literal["gaia_dr3","2mass","heasarc_cha
                 return result("unexpected_response",source=source,results=[])
             native = list(reader)[:limit]
         rows=[_record(source,f"{catalogue}/{row[key]}" if vo else row[key],dataset_id=catalogue,frame="ICRS",native=row,
-              source_url=backend["endpoint"].removesuffix("/sync")) for row in native if row.get(key)]
-        return _rows(source,rows,adql=sql,frame="ICRS")
+              source_url=backend["endpoint"].removesuffix("/sync"),
+              **({"attribution": simbad_provenance(row.get("coo_bibcode"))} if catalogue == "simbad" else {}))
+              for row in native if row.get(key)]
+        annotations = {"warnings": list(SIMBAD_GUIDANCE)} if catalogue == "simbad" else {}
+        return _rows(source,rows,adql=sql,frame="ICRS",**annotations)
     except UpstreamError as e:
         return upstream_result(e,source)
     except (ValueError, ParseError, DefusedXmlException, csv.Error):
@@ -275,51 +313,96 @@ def search_gravitational_waves(event:str="GW150914",catalogue:Literal["GWTC-1-co
         return _rows(source,rows,warnings=["Event metadata only; detector and quality flags must be verified on the strain product."])
     except UpstreamError as e:return upstream_result(e,source)
 
-def search_particle_observations(provider:Literal["icecube","pierre_auger"]="icecube")->dict[str,Any]:
-    """Find documented public neutrino or cosmic-ray datasets, report version and original links."""
+def search_particle_observations(provider:Literal["icecube","pierre_auger"]="icecube",
+                                 release:Literal["dr2","point_source_2008_2018"]="dr2")->dict[str,Any]:
+    """Find distinct public particle data releases. IceCube returns exact release/file metadata only."""
     if provider=="pierre_auger":
         p="https://opendata.auger.org/data.php"
         return _rows(provider,[_record(provider,"public-data-release",source_url=p,
                  title="Pierre Auger Observatory cosmic-ray public release",access="public_release_link")],
                  warnings=["For the Phase-I high-energy reconstruction tables, use get_auger_phase1_showers. This release link does not load raw traces."])
     try:
-        data=http_json(_ICE,params={"persistentId":"doi:10.7910/DVN/MMIIZA"})["data"]
+        if provider != "icecube" or release not in _ICE_RELEASE:
+            raise ValueError("Choose one documented IceCube release")
+        doi, file_id, first_year, last_year = _ICE_RELEASE[release]
+        data=http_json(_ICE,params={"persistentId":"doi:"+doi})["data"]
         last=data["latestVersion"]
+        if last.get("datasetPersistentId") != "doi:"+doi or last.get("versionState") != "RELEASED":
+            raise ValueError("Expected the exact released dataset identity")
+        license_info=last.get("license") or {}
+        if license_info.get("rightsIdentifier") != "CC0-1.0":
+            return result("rights_restricted",source=provider,results=[],
+                          warnings=["The named public CC0 data-release terms could not be confirmed."])
         fields=last.get("metadataBlocks",{}).get("citation",{}).get("fields",[])
         title=next((x["value"] for x in fields if x.get("typeName")=="title"),"IceCube public data")
-        doi=last.get("datasetPersistentId") or data.get("persistentUrl") or "doi:10.7910/DVN/MMIIZA"
-        row=_record(provider,str(doi),source_url="https://doi.org/10.7910/DVN/MMIIZA",title=title,
-                    release_version=f'{last.get("versionNumber","?")}.{last.get("versionMinorNumber","?")}',
-                    access="public_release_metadata")
-        return _rows(provider,[row],warnings=["Versioned release, not a live event feed."])
+        candidates=[f for f in last["files"] if f.get("directoryLabel")=="events"
+                    and (f.get("dataFile") or {}).get("id")==file_id and f.get("restricted") is False]
+        if len(candidates) != 1:
+            raise ValueError("Expected one named released IC40 event file")
+        native=candidates[0]["dataFile"]
+        checksum=native.get("checksum") or {}
+        if (native.get("filename")!="IC40_exp.tab" or native.get("originalFileName")!="IC40_exp.csv"
+            or checksum.get("type")!="MD5" or not re.fullmatch(r"[0-9a-f]{32}",checksum.get("value") or "")
+            or type(native.get("originalFileSize")) is not int or not 1 <= native["originalFileSize"] <= 10_000_000
+            or type(last.get("versionNumber")) is not int or type(last.get("versionMinorNumber")) is not int):
+            raise ValueError("Unexpected original event-file description")
+        version = f'{last["versionNumber"]}.{last["versionMinorNumber"]}'
+        size = native["originalFileSize"]
+        event_file = {"directory":"events","season":"IC40","file_id":file_id,
+                      "original_filename":"IC40_exp.csv","original_size":size,
+                      "deposited_representation":"IC40_exp.tab","catalogue_checksum":checksum["value"],
+                      "catalogue_checksum_type":"MD5","original_verified":False,
+                      "landing_url":f"https://dataverse.harvard.edu/file.xhtml?fileId={file_id}"}
+        reference = _ICE_ORIGINALS.get((file_id, version, size))
+        if reference:
+            event_file["verified_snapshot"] = {"sha256": reference, "bytes": size, "event_rows": 36900,
+                                               "scope": "known original file, not a live download"}
+        row=_record(provider,"doi:"+doi,source_url="https://doi.org/"+doi,title=title,
+                    release_version=version,licence="CC0-1.0",coverage_years=[first_year,last_year],
+                    access="public_release_metadata",event_file=event_file)
+        return _rows(provider,[row],warnings=["Versioned release metadata, not an original file or live event feed.",
+                         "The two releases overlap. Do not combine their event samples."])
     except UpstreamError as e:return upstream_result(e,provider)
+    except (KeyError,TypeError,ValueError,AttributeError):
+        return result("unexpected_response",source=provider,results=[])
 
-def search_space_biology(mission:str="SpaceX-8")->dict[str,Any]:
-    """Discover non-sensitive, released mission catalogue metadata only; no sequences or protocols."""
-    if not re.fullmatch(r"(SpaceX-[0-9]{1,2}|STS-[0-9]{2,3}|ISS)",mission):raise ValueError("Use a public OSDR mission identifier")
+def search_space_biology(mission:Literal["SpaceX-8"]="SpaceX-8")->dict[str,Any]:
+    """Return only public historical CRS-8 cargo mission identity and dates, not studies."""
+    source="nasa_osdr"
+    if mission != "SpaceX-8":
+        return result("out_of_scope",source=source,results=[])
     try:
-        data=http_json(_OSDR+quote(mission))
-        if data.get("identifier")!=mission:return result("unexpected_response",source="nasa_osdr",results=[])
-        public={k:data.get(k) for k in ("identifier","title","name","startDate","endDate","launchDate","landingDate")}
-        return _rows("nasa_osdr",[_record("nasa_osdr",mission,source_url="https://osdr.nasa.gov/bio/repo/",
-                     title=public.get("title") or public.get("name") or mission,native=public)],
-                     warnings=["Mission metadata only. Experiment files and protocols are not downloaded or returned."])
-    except UpstreamError as e:return upstream_result(e,"nasa_osdr")
+        data=http_json(_OSDR_CRS8,cap=65536,cache=False)
+        if not isinstance(data,dict) or data.get("identifier")!="SpaceX-8":
+            raise ValueError
+        start,end=(datetime.strptime(data.get(k),"%m/%d/%Y").date().isoformat()
+                   for k in ("startDate","endDate"))
+        if (start,end)!=("2016-04-08","2016-05-11"):
+            raise ValueError
+        row=_record(source,mission,source_url=_CRS8_NASA,
+                    title="SpaceX CRS-8 cargo resupply mission",mission_start_date=start,
+                    mission_end_date=end,attribution="NASA Open Science Data Repository",
+                    access="public_transport_metadata_only")
+        return _rows(source,[row],warnings=["Historical mission identity and transport dates only."])
+    except UpstreamError as e:return upstream_result(e,source)
+    except (TypeError,ValueError):return result("unexpected_response",source=source,results=[])
 
 def search_orbital_objects(object_name:Literal["iss"]="iss")->dict[str,Any]:
-    """Return current public ISS GP catalogue metadata for amateur observation or education."""
+    """Show the public ISS catalogue identity and observation epoch for education."""
     source="celestrak"
+    if object_name != "iss":
+        return result("out_of_scope", source=source, results=[])
     try:
-        raw=http_bytes("https://celestrak.org/NORAD/elements/gp.php",params={"CATNR":"25544","FORMAT":"CSV"},
-                       headers={"Accept":"text/csv"},cap=100000)
-        rows=[]
-        for row in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))):
-            if row.get("NORAD_CAT_ID")!="25544":continue
-            fields={k:row.get(k) for k in ("OBJECT_NAME","NORAD_CAT_ID","EPOCH","INCLINATION","ECCENTRICITY","MEAN_MOTION","RA_OF_ASC_NODE","ARG_OF_PERICENTER","MEAN_ANOMALY")}
-            rows.append(_record(source,"25544/"+str(row.get("EPOCH")),source_url="https://celestrak.org/NORAD/documentation/gp-data-formats.php",
-                    title=row.get("OBJECT_NAME"),orbital_epoch=row.get("EPOCH"),native=fields))
-        return _rows(source,rows,warnings=["Published orbital elements, not live satellite position; expected two-hour refresh cadence."])
-    except UpstreamError as e:return upstream_result(e,source)
+        epoch, cached=iss_catalogue.catalogue_epoch()
+        row=_record(source,"25544/"+epoch,source_url=iss_catalogue.DOC,
+                    title="International Space Station",catalogue_id="25544",orbital_epoch=epoch,
+                    attribution="CelesTrak",usage_policy=iss_catalogue.POLICY)
+        return _rows(source,[row],cached=cached,warnings=[
+            "Published catalogue epoch, not live position or tracking; refresh no more than every two hours per shared installation."])
+    except UpstreamError as e:
+        return result(e.status,source=source,upstream_status=e.http_status,results=[],
+                      source_url=iss_catalogue.DOC,usage_policy=iss_catalogue.POLICY,
+                      warnings=["No data substituted. Provider errors halt automated access pending review."])
 
 def get_data_product(record_id:str)->dict[str,Any]:
     """Resolve a short-lived stable record handle and report upstream assets as provided."""

@@ -1,0 +1,7 @@
+# ESO Archive: released HARPS spectrum of HD10700
+
+Use `get_eso_harps_spectrum(start_index=100, length=7)` for a bounded sample from the named ESO Phase 3 product `ADP.2014-09-16T11:03:32.130`. The tool confirms the past public release date using ESO ObsCore, then checks the native HARPS file identity, programme, spectral schema, units and wavelength extent. Other files are not accepted by this download path. The general ESO cone tool returns metadata only, filtering on the archive's actual `obs_release_date` rather than the unsupported `data_rights` column.
+
+The two anonymous ESO file delivery routes each returned 5,261,760 bytes. Their FITS comments contain different delivery timestamps, so the complete file hashes differ. All 313,111 native wavelength, signal and error samples matched across the two routes; the combined vector digest is `476a02e1a558b3c92e5ef3ed40053b9917b43b9a2ec12f12a0dab2351be2e939`. Reproduce via `python tests/live_eso_harps.py`. The native spectrum has a barycentric wavelength axis in Å. The signal is instrument counts in ADU, not absolute flux. The released error vector has no finite values and is returned as unavailable.
+
+Credit ESO, HARPS and observing programme **60.A-9036(A)**. Follow the [ESO Phase 3 attribution requirements and CC BY 4.0 terms](https://www.eso.org/sci/observing/phase3/release_description.html) for science data products. No original file is rehosted. No proprietary observations, general calibration or other ESO product rights are claimed.

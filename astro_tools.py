@@ -12,6 +12,7 @@ from datetime import date
 from urllib.parse import urlencode
 
 from core import UpstreamError, http_bytes, http_json, remember, result
+from simbad_provenance import SIMBAD_GUIDANCE, provenance as simbad_provenance
 
 SIMBAD = "https://simbad.cds.unistra.fr/simbad/sim-tap/sync"
 SIMBAD_MIRROR = "https://simbad.idia.ac.za/simbad/sim-tap/sync"
@@ -130,6 +131,10 @@ def _simbad(name: str | None, object_class: str | None, cone: tuple | None, limi
     where: list[str] = []
     join = ""
     if name:
+        # Basic web lookup normalizes Messier IDs, but TAP ident uses fixed-width names.
+        messier = re.fullmatch(r"(?i:M)[ ]*([0-9]{1,3})", name.strip())
+        if messier and 1 <= int(messier[1]) <= 110:
+            name = f"M {int(messier[1]):3d}"
         ident = _string(name)
         join = " JOIN ident AS i ON i.oidref=b.oid"
         where.append(f"i.id={ident}")
@@ -159,11 +164,13 @@ def _simbad(name: str | None, object_class: str | None, cone: tuple | None, limi
         items.append(_record("simbad", oid, row,
             endpoint.split("/sim-tap/")[0] + "/sim-id?" + urlencode({"Ident": designation}),
             designation=designation, ra_deg=_float(row.get("ra")), dec_deg=_float(row.get("dec")), frame="ICRS",
-            aliases=item_aliases, object_class=row.get("otype"), service_url=endpoint,
+            aliases=item_aliases, aliases_may_be_truncated=aliases and len(item_aliases) == 24,
+            object_class=row.get("otype"), service_url=endpoint,
+            attribution=simbad_provenance(row.get("coo_bibcode")),
             units={"ra": "deg", "dec": "deg", "coo_err_maj": "mas", "coo_err_min": "mas",
                    "plx_value": "mas", "plx_err": "mas", "pmra": "mas/yr", "pmdec": "mas/yr",
                    "rvz_radvel": "km/s"}))
-    return _response(items, "simbad", warnings=warnings, possible_truncation=len(rows) == limit)
+    return _response(items, "simbad", warnings=warnings+list(SIMBAD_GUIDANCE), possible_truncation=len(rows) == limit)
 
 
 def _ned(name: str | None, object_class: str | None, cone: tuple | None, limit: int) -> dict[str, Any]:

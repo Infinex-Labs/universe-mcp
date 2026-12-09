@@ -121,6 +121,28 @@ class EarthTests(TestCase):
         self.assertEqual(data["product"]["product_id"], ident)
         self.assertEqual(http.call_args.kwargs["params"], {"product_list": ident, "output": "geojson"})
 
+    @patch("earth_tools.remember", return_value=REF)
+    @patch("earth_tools.http_json")
+    def test_asf_grd_hd_zip_is_exact_and_link_only(self, http, remember):
+        scene = "S1A_IW_GRDH_1SDV_20240102T123456_20240102T123521_012345_ABCDEF_AB12"
+        ident = scene + "-GRD_HD"
+        expected = "https://datapool.asf.alaska.edu/GRD_HD/SA/" + scene + ".zip"
+        props = {"sceneName": scene, "fileID": ident, "platform": "Sentinel-1A",
+                 "startTime": "2024-01-02T12:34:56Z", "processingLevel": "GRD_HD", "url": expected}
+        http.return_value = {"features": [{"properties": props}]}
+        row = get_earth_imagery(ident, source="asf")["product"]
+        self.assertEqual(row["assets"], [{"asset_id": "product", "url": expected, "access": "earthdata_login"}])
+        self.assertEqual(row["attribution"], "Copernicus Sentinel data 2024")
+        self.assertIn("Earthdata", row["access_note"])
+        self.assertEqual(http.call_count, 1)
+        for bad in (expected + "?unexpected=value", expected.replace("AB12.zip", "AB13.zip")):
+            props["url"] = bad
+            unrouted = get_earth_imagery(ident, source="asf")["product"]
+            self.assertEqual(unrouted["assets"], [])
+            self.assertNotIn("rights_reference", unrouted)
+        props.update(url=expected, startTime="2025-01-02T12:34:56Z")
+        self.assertNotIn("attribution", get_earth_imagery(ident, source="asf")["product"])
+
     def test_sentinel_policy_applies_only_to_exact_public_collection_and_uses_utc_year(self):
         from earth_tools import sentinel_c1_rights, S2_C1, S2_DATA_NOTICE
         d=sentinel_c1_rights("earth_search",S2_C1,"2025-01-01T00:14:00+01:00",modified=True)
@@ -131,3 +153,21 @@ class EarthTests(TestCase):
         self.assertNotIn("attribution",sentinel_c1_rights("earth_search",S2_C1,"2024-01-01T00:00:00"))
         self.assertEqual(sentinel_c1_rights("copernicus",S2_C1,"2025-01-01"),{})
         self.assertEqual(sentinel_c1_rights("earth_search","cop-dem-glo-30","2025-01-01"),{})
+
+    @patch("earth_tools.remember", return_value="planetary_computer:" + "a" * 24)
+    @patch("earth_tools.http_json")
+    def test_planetary_sentinel_credit_does_not_enable_asset_links(self, http, remember):
+        row = feature("sentinel-2-l2a")
+        row["assets"]["B04"] = {"href": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/B04.tif?opaque=fixture",
+                               "roles": ["data"]}
+        http.return_value = row
+        product = get_earth_imagery(NATIVE, source="planetary_computer")["product"]
+        self.assertEqual(product["attribution"], "Copernicus Sentinel data 2025")
+        self.assertEqual(product["provider_route"], "planetary_computer_sentinel2_stac")
+        self.assertEqual(product["access"], "metadata_public_signed_download")
+        self.assertTrue(all(a["url"] is None for a in product["assets"]))
+        self.assertNotIn("opaque=fixture", str(product))
+        http.return_value = feature("sentinel-1-rtc")
+        outside = get_earth_imagery(NATIVE, source="planetary_computer", dataset_id="sentinel-1-rtc")["product"]
+        self.assertNotIn("rights_reference", outside)
+        self.assertNotIn("attribution", outside)

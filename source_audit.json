@@ -138,7 +138,7 @@
     "checked_at": "2026-12-05T20:54:27.024738+00:00",
     "document": "https://user.eumetsat.int/resources/user-guides/data-store-detailed-guide",
     "stage": "structured_response",
-    "test_url": "https://api.eumetsat.int/data/browse/1.0.0/collections?format=json",
+    "test_url": "https://api.eumetsat.int/data/browse/2.0.0/collections?format=json",
     "access_hint": "mixed",
     "license_and_redistribution": "not_asserted",
     "http_status": 200,

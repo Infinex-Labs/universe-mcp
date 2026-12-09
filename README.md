@@ -1,43 +1,48 @@
 # Universe MCP
 
-Development snapshot of Universe MCP. It is runnable locally but is **not a stable release**. Keep all 46 required provider entries visible. Differences among a published directory, an integrated route, a live sample, a complete scientific workflow, and permission to redistribute are tracked separately.
+Universe MCP is a local-first project under development for an open-source release. This snapshot is runnable locally, but is not a stable release. Keep all 46 required provider entries visible. Differences among a published directory, an integrated route, a live sample, a complete scientific workflow, and permission to redistribute are tracked separately.
 
-## Run and test
+## Quickstart (macOS or Linux)
 
-Requires Python 3.12 and outbound HTTPS to scientific data providers. Use a dedicated environment.
+You need Python 3.12 and either Claude Code or Codex. Live archive queries
+also need outbound HTTPS.
 
-    python -m venv .venv
-    . .venv/bin/activate
-    pip install -r requirements.txt
-    python -m unittest discover -s tests -v
-    python tests/smoke_mcp.py
-    python tests/smoke_http.py
-    python tests/smoke_staging.py
-    python tests/live_workflows.py
-    python tests/live_earth_provider_routes.py
-    python tests/live_cmr_mod13.py
-    python tests/live_gibs_modis.py
-    python tests/live_jaxa_catalogue.py
-    python tests/live_eumetsat_products.py
-    python tests/live_insight_rad.py
-    python tests/live_literature.py
-    python tests/live_multiwave.py
-    python tests/live_calibrated_sky.py
-    python tests/live_public_survey_pixels.py
-    python tests/live_planck_rimo.py
-    python tests/live_wmap_ilc.py
-    python tests/live_frb_release.py
-    python tests/live_icecube_catalogue.py
-    python tests/live_auger_catalogue.py
-    python tests/live_spdf_ace.py
-    # tests/live_release_assets.py also needs independently fetched public assets (see below).
-    python tests/live_delhi_history.py
-    python tests/live_cog.py
-    python server.py --transport stdio
+For the current preview, clone `dev`. The default `main` branch contains
+the initial snapshot, not this preview.
 
-Local ASGI/HTTP transport is configured for loopback on port 8000 and endpoint /mcp. Do **not** directly expose it to the internet. Local use from Claude Code:
+```sh
+git clone --branch dev https://github.com/Infinex-Labs/universe-mcp.git
+cd universe-mcp
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
 
-    claude mcp add --transport stdio universe -- /absolute/path/to/.venv/bin/python /absolute/path/to/server.py
+### Add Universe MCP to your client
+
+From this checkout, after installing the virtual environment:
+
+```sh
+# Claude Code (user scope; run once)
+claude mcp add --transport stdio --scope user universe -- "$PWD/.venv/bin/python" "$PWD/server.py" --transport stdio
+claude mcp list
+
+# Codex (run once)
+codex mcp add universe -- "$PWD/.venv/bin/python" "$PWD/server.py" --transport stdio
+codex mcp list
+```
+
+For Claude Code, the optional [Universe Research plugin](PLUGIN.md) bundles
+the MCP server and a research skill. Use the plugin or the plain Claude
+Code registration above, not both. For other
+MCP clients that support local stdio, set the command to the absolute
+virtual-environment Python path and args to the absolute `server.py`
+path followed by `--transport`, `stdio`. Make sure paths still point
+to this checkout if you move it. The client starts MCP as needed; don't
+start a second server or deploy anything. Live data need outbound HTTPS.
+
+For a quick setup check, [run one offline calculation through your client](docs/local-verification.md#run-one-real-tool-in-each-client).
+Then try: “Use Universe MCP to find calibrated Andromeda images in optical
+and near-infrared; include the original source references.”
 
 Credentials belong in environment or secure configuration, not in prompts or MCP call parameters. See CREDENTIALS.md and credential_matrix.csv. FIRMS and NOAA CDO have local token-backed adapters. USGS M2M has a separate local opt-in scene-metadata adapter validated with synthetic credentials only. Remaining protected routes are preflight or documentation.
 
@@ -45,11 +50,11 @@ Credentials belong in environment or secure configuration, not in prompts or MCP
 
 - Earth: multiple STAC collections including official USGS LandsatLook public metadata (distinct from the local, fixture-tested M2M route), JAXA CSW collection metadata, CMR granule metadata, ASF SAR metadata, exact records and provenance, and bounded public Sentinel windows. GIBS is rendered imagery. NOAA NCEI provides public daily station samples, and the separate CDO tool supports protected GHCN Daily queries.
 - Astronomy: SIMBAD/NED, MAST public observations and sample product references, DSS/selected sky previews, bounded PS1 optical stack cutouts and original 2MASS All-Sky Atlas science FITS, VizieR catalogue cones and ALMA observation queries; audited TAP templates for Gaia/2MASS/HEASARC. NASA Exoplanet Archive keeps candidate and confirmed populations separate.
-- Space: Planetary STAC, NASA PDS exact products, context-URN collection search, and one bounded InSight RAD raw record profile, direct NASA DONKI, NOAA Kp observations versus forecasts, SDO previews, bounded SPDF samples, JPL scientific natural-body lookup/ephemeris, public Launch Library, NASA NTRS. Gravitational waves use GWOSC; one measured strain workflow reads a public HDF5 fixture. NASA OSDR exposes released mission metadata only.
+- Space: Planetary STAC, NASA PDS exact products, context-URN collection search, and one bounded InSight RAD raw record profile, direct NASA DONKI, NOAA Kp observations versus forecasts, SDO previews, bounded SPDF samples, JPL scientific natural-body lookup/ephemeris, public Launch Library, NASA NTRS. Gravitational waves use GWOSC; one measured strain workflow reads a public HDF5 fixture. NASA OSDR exposes only the historical CRS-8 cargo mission identifier and dates.
 - Literature: arXiv preprints, Crossref DOI records, exact DataCite paper-to-dataset DOI links, and ADS official link-only. IceCube 2008–18 candidate search supports actual reduced catalogue rows; IceTracks DR2 metadata and published Auger shower summaries do not imply raw detector analysis.
 - Compute: process-bounded scientific operators, units/time/coordinates, cosmology, catalog crossmatch, spectral and light-curve analysis, candidate periods, FITS/GeoTIFF plots, raster index/comparison/reprojection, detector strain analysis, and short-lived derived artifacts. Some operations require co-registered samples or approved, small product assets; do not infer cross-sensor comparability or scientific causality.
 
-Use get_source_status to see the latest audit snapshot versus implemented routes, get_source_access for exact authentication requirements, and get_data_product for stable, short-lived handles returned by searches. Tool descriptions intentionally disclose partial coverage. Source and content rights are not inferred from anonymous access.
+Use get_source_status to see the latest audit snapshot versus implemented routes, get_source_access for exact authentication requirements, and get_data_product for stable, short-lived handles returned by searches. Tool descriptions intentionally disclose partial coverage. Source and content rights are not inferred from anonymous access. If you need ESASky, see [its verification status and separate alternatives](docs/esasky-status.md).
 
 ## Calibrated optical and near-infrared sky pointing
 
@@ -91,15 +96,11 @@ The [Auger Open Data terms](https://opendata.auger.org/) state CC BY-SA 4.0 for 
 - [NASA Earthdata MCP](https://github.com/nasa/earthdata-mcp): architecture and CMR/harmony setup reference. No code copied from this repo.
 - Provider licences and redistribution terms are distinct from software licences above.
 
-## Authenticated staging
+## Release status
 
-The development tree includes an optional ASGI experiment. It is not needed for normal local use, and no hosted endpoint is offered.
+See ACCESS.md, operation_coverage.json, and release_evidence.json for verified and incomplete provider routes and reuse limits. The release requires a project-level code license, a clean local installation, successful real stdio calls in Claude Code and Codex, and provider/science evidence. The project code is available under the [MIT License](LICENSE), copyright 2026 Infinex Labs. Third-party notices and provider data terms remain separate. No cloud deployment or Claude Web connector is required. The separate local loopback HTTP/ASGI code is experimental and not required for use. Do not expose it directly to the internet.
 
-## What is not yet complete
-
-All listed sources are retained. See ACCESS.md and operation_coverage.json for per-source limits, and release_evidence.json for recorded test status. A public instance still needs approved credential management, tenant isolation, operational monitoring, fair-use quotas, authoritative dataset/rights review, and production HTTPS. Not all audited providers have query adapters or product access. Some provider downloads require accounts or explicit entitlement. This snapshot still contains a legacy hosted acceptance check; it does not represent the local-first release requirement. Client installation and provider verification are ongoing. Dockerfile and CI workflow are included as staging assets; Docker image build has not been run in this environment.
-
-Run python release_check.py to see missing gate evidence. The gate is deliberately red until genuine evidence is entered in release_evidence.json. It does not deploy or contact any service.
+Run `.venv/bin/python release_check.py` to see missing evidence. It does not deploy or contact any service. See [local client verification](docs/local-verification.md) for what was actually tested.
 
 ## ACE spacecraft magnetic field
 
@@ -217,3 +218,27 @@ reference are distinct. The returned brightness temperatures are not
 dust temperatures. Use ALMA acknowledgement ADS/JAO.ALMA#2016.1.00484.L
 and cite the [DSHARP papers](https://almascience.eso.org/almadata/lp/DSHARP/).
 The original calibrated FITS remains at ALMA; no raw data is rehosted.
+
+## Solar Dynamics Observatory browse imagery
+
+`get_sdo_observation` finds a time-bounded Helioviewer AIA 335 Å browse frame.
+It reports the precise UTC exposure, the offset from your requested time, and
+an exact source header. Use `verify_browse=true` to confirm the stored JP2
+decodes and its embedded metadata agree. The browser image is not calibrated
+FITS, and its pixels are not a measurement of solar flux. Apply the
+[NASA SDO rules for browse-use and attribution](https://sdo.gsfc.nasa.gov/data/rules.php),
+particularly the requirement for PI consent before scientific analysis or publication.
+
+## Developer checks
+
+```sh
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python tests/smoke_mcp.py
+.venv/bin/python tests/smoke_universe_plugin.py
+```
+
+`tests/smoke_codex_local.py` checks the real Codex CLI with an isolated
+temporary home. It does not sign in or call a model. The optional scripts
+named `tests/live_*.py` query specific upstream data paths and may be
+affected by provider outages. No provider credentials are required for
+the local smoke tests.

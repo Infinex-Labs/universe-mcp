@@ -1,0 +1,7 @@
+# NASA Image Library original: Apollo 11 AS11-40-5903
+
+Use `get_nasa_image(query="AS11-40-5903", verify_original=True)` to verify the original JPEG for this individual image. It checks NASA's exact Image and Video Library record, including the canonical asset, then fully decodes the bounded original. It returns the public source link, dimensions, checksum and credit; no image bytes are stored or served by the MCP. Other queries still discover metadata only.
+
+The live local stdio check compared the original download against a separate request from the official asset manifest. Both returned the 5189×5067 RGB JPEG, 3,183,792 bytes, SHA-256 `e34e716f1dd66040e9fd89454f3a390b11ecd9619321b963b0b7631dffe32021`. The [NASA NSSDC historical catalogue](https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/a11_h_40_5903.html) independently identifies that frame as the NASA photograph taken by Neil Armstrong on July 20, 1969. It is a photographic scan, not a calibrated or georeferenced science product. Re-run with `python tests/live_nasa_lunar_image.py`.
+
+For factual educational or informational use, credit **NASA / Neil Armstrong, Apollo 11, AS11-40-5903** and follow [NASA’s media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). Do not imply NASA endorsement. The image depicts an identifiable person; check the separate publicity and privacy rules before any commercial use. No rights are asserted for other NASA images, videos or APOD.

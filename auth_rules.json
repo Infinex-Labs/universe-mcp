@@ -374,6 +374,20 @@
           "No individual key for the listed public route. Data and reuse terms still apply."
         ]
       },
+      "harps_phase3_hd10700": {
+        "search": [
+          "none",
+          null,
+          "https://www.eso.org/sci/observing/phase3/release_description.html",
+          "Exact released HARPS HD10700 ObsCore metadata."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://www.eso.org/sci/observing/phase3/release_description.html",
+          "Bounded native Phase 3 FITS read for the exact published observation. Follow ESO attribution."
+        ]
+      },
       "proprietary": {
         "search": [
           "entitlement",
@@ -488,6 +502,20 @@
           "The replacement APOD latest feed was anonymous; image reuse rights and historical date semantics are separate."
         ]
       },
+      "image_library_as11": {
+        "search": [
+          "none",
+          null,
+          "https://api.nasa.gov/",
+          "Anonymous exact NASA Image and Video Library record AS11-40-5903."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://api.nasa.gov/",
+          "Public original NASA JPEG checked via a bounded fetch. Credit NASA and follow the media guidelines."
+        ]
+      },
       "api_nasa_gov": {
         "search": [
           "api_key",
@@ -505,8 +533,8 @@
         "search": [
           "none",
           null,
-          "https://ccmc.gsfc.nasa.gov/news/major-updates/",
-          "The direct CCMC flare probe returned data without a key. Check other DONKI operations independently."
+          "https://ccmc.gsfc.nasa.gov/tools/DONKI/",
+          "Anonymous historical CCMC event catalogue. Public FLR checked against an exact provider version page. Follow CCMC publication and collaboration guidance; not an operational feed."
         ]
       }
     }
@@ -579,8 +607,14 @@
         "search": [
           "none",
           null,
-          "https://api.helioviewer.org/docs/v2/api/index.html",
-          "No individual key for the listed public route. Data and reuse terms still apply."
+          "https://api.helioviewer.org/docs/v2/api/api_groups/jpeg2000.html",
+          "Public time-bounded SDO AIA 335 browse catalogue with exact stored image header."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://api.helioviewer.org/docs/v2/api/api_groups/jpeg2000.html",
+          "Named original Helioviewer browse JP2, not calibrated FITS. Credit NASA/SDO and follow the SDO browse-use conditions."
         ]
       },
       "jsoc_science_export": {
@@ -903,6 +937,33 @@
       }
     }
   },
+  "heasarc": {
+    "default": "public_subset",
+    "routes": {
+      "public_subset": {
+        "search": [
+          "none",
+          null,
+          "https://heasarc.gsfc.nasa.gov/docs/vo/",
+          "Public historical catalogue cone searches; original files are separate."
+        ]
+      },
+      "rassbsc": {
+        "search": [
+          "none",
+          null,
+          "https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rassbsc.html",
+          "Anonymous exact ROSAT bright source record through HEASARC TAP."
+        ],
+        "download": [
+          "none",
+          null,
+          "https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rassbsc.html",
+          "Original compressed TDAT fetched for an optional native row check. Cite the catalogue and HEASARC."
+        ]
+      }
+    }
+  },
   "simbad": {
     "default": "public_subset",
     "routes": {
@@ -963,19 +1024,6 @@
           "none",
           null,
           "https://ssd-api.jpl.nasa.gov/doc/horizons.html",
-          "No individual credential documented for this named public catalogue path. This does not verify the download or every dataset."
-        ]
-      }
-    }
-  },
-  "heasarc": {
-    "default": "public_subset",
-    "routes": {
-      "public_subset": {
-        "search": [
-          "none",
-          null,
-          "https://heasarc.gsfc.nasa.gov/docs/vo/",
           "No individual credential documented for this named public catalogue path. This does not verify the download or every dataset."
         ]
       }

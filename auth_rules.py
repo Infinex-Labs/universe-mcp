@@ -36,13 +36,21 @@ def provider_access(source: str, operation: Operation, route: str | None = None)
     local_var=LOCAL_CONFIG.get((source, resolved)) if operation=="search" else None
     public_adapter = (source, resolved, operation) in {("usgs_earthexplorer", "landsatlook_stac", "search"), ("jaxa_gportal","gportal","search"), ("eumetsat","datastore_v2","search"), ("breakthrough_listen","frb121102_table2","search"), ("breakthrough_listen","frb121102_table2","download"), ("icecube","heasarc_icecubepsc","search")}
     public_adapter = public_adapter or (source,resolved,operation) in {
+        ("nasa_osdr","public_subset","search"),
         ("nasa_exoplanet_archive","public_subset","search"),
         ("sdss","dr17_legacy_lite","search"), ("sdss","dr17_legacy_lite","download"),
         ("moon_trek","lro_wac_wmts","search"), ("moon_trek","lro_wac_wmts","download"),
         ("usgs_astrogeology","hirise_ard_red","search"), ("usgs_astrogeology","hirise_ard_red","download"),
         ("nasa_lambda","wmap_dr5_ilc","search"), ("nasa_lambda","wmap_dr5_ilc","download"),
         ("earthdata_cmr","lpcloud_mod13q1_v061","search"),
-        ("alma","dsharp_as209_continuum","search"), ("alma","dsharp_as209_continuum","download"), ("copernicus","stac","search"),
+        ("alma","dsharp_as209_continuum","search"), ("alma","dsharp_as209_continuum","download"),
+        ("jpl_horizons","public_subset","search"),
+        ("eso","public","search"), ("eso","harps_phase3_hd10700","search"), ("eso","harps_phase3_hd10700","download"),
+        ("data_nasa_gov","public_subset","search"), ("heasarc","public_subset","search"),
+        ("heasarc","rassbsc","search"), ("heasarc","rassbsc","download"),
+        ("nasa_open_apis","image_library_as11","search"), ("nasa_open_apis","image_library_as11","download"),
+        ("nasa_donki","ccmc_public","search"), ("nasa_ntrs","public_subset","search"),
+        ("sdo","helioviewer_preview","search"), ("sdo","helioviewer_preview","download"), ("copernicus","stac","search"),
         ("earth_search","sentinel2_c1_public_cog","search"), ("earth_search","sentinel2_c1_public_cog","download"),
         ("nasa_gibs","modis_truecolor_wmts","search"), ("nasa_gibs","modis_truecolor_wmts","download"),
         ("mast","panstarrs_stack_cutout","search"), ("mast","panstarrs_stack_cutout","download"),
@@ -57,6 +65,12 @@ def provider_access(source: str, operation: Operation, route: str | None = None)
         result.update(adapter_state="implemented_local_noncommercial",
                       rights_reference="https://www.cosmos.esa.int/web/esdc/terms-and-conditions",
                       hosted_mode="link_only")
+    if source == "space_track" and resolved == "registered_api":
+        register = "https://www.space-track.org/auth/createAccount"
+        result.update(portal_url="https://www.space-track.org/", registration_url=register,
+                      terms_url=register,
+                      message="Use the provider portal with your own approved account. Universe MCP does not log in, retrieve orbital records, or redistribute Space-Track data.",
+                      secret_handling="Do not paste Space-Track credentials into chat, an MCP tool, or local MCP configuration.")
     if (source, resolved, operation) == ("usgs_earthexplorer", "m2m", "search"):
         result.update(adapter_state="implemented_local_fixture_only",
                       local_enable_variable="UNIVERSE_USGS_M2M_ENABLED",

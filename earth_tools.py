@@ -39,6 +39,8 @@ COLLECTIONS = {
 CLOUD_COLLECTIONS = {"sentinel-2-c1-l2a", "sentinel-2-l2a", "landsat-c2-l2", "landsat-c2l2-sr", "landsat-c2l2-st"}
 CMR = "https://cmr.earthdata.nasa.gov/search/granules.umm_json"
 ASF = "https://api.daac.asf.alaska.edu/services/search/param"
+ASF_LOGIN_GUIDE = "https://docs.asf.alaska.edu/asf_search/downloading/"
+ASF_GRD_HD_SCENE = re.compile(r"S1A_IW_GRDH_1S[A-Z]{2}_[0-9]{8}T[0-9]{6}_[0-9]{8}T[0-9]{6}_[0-9]{6}_[0-9A-F]{6}_[0-9A-F]{4}")
 SAFETY = {
     "earth_search": ("public_subset", "See the upstream collection licence. An asset may use requester-pays or require credentials."),
     "copernicus": ("metadata_public_download_may_require_account", "Product downloads can require a Copernicus account and OAuth token; verify collection licence."),
@@ -58,25 +60,30 @@ S2_C1 = "sentinel-2-c1-l2a"
 S2_COG_REGISTRY = "https://registry.opendata.aws/sentinel-2-l2a-cogs/"
 S2_DATA_NOTICE = "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
 S2_C1_COLLECTION = BASES["earth_search"] + "/collections/" + S2_C1
+PC_S2_COLLECTION = BASES["planetary_computer"] + "/collections/sentinel-2-l2a"
+
+
+def _sentinel_attribution(observed_at, modified=False):
+    try:
+        if not isinstance(observed_at, str) or len(observed_at) > 40 or "T" not in observed_at:
+            return {}
+        stamp = datetime.fromisoformat(observed_at.replace("Z", "+00:00"))
+        if stamp.tzinfo is None or not 2015 <= stamp.astimezone(timezone.utc).year <= 2099:
+            return {}
+        credit = "Contains modified Copernicus Sentinel data" if modified else "Copernicus Sentinel data"
+        return {"attribution": f"{credit} {stamp.astimezone(timezone.utc).year}"}
+    except (ValueError, OverflowError):
+        return {}
 
 
 def sentinel_c1_rights(source, collection, observed_at, *, modified=False):
     """Product-specific dataset policy, distinct from the catalog's access mode."""
     if source!="earth_search" or collection!=S2_C1:
         return {}
-    out={"rights_reference":S2_DATA_NOTICE,"archive_reference":S2_COG_REGISTRY,
-         "collection_reference":S2_C1_COLLECTION,"policy_scope":"Earth Search Sentinel-2 Collection 1 Level-2A only"}
-    try:
-        if not isinstance(observed_at,str) or len(observed_at)>40 or "T" not in observed_at:
-            return out
-        stamp=datetime.fromisoformat(observed_at.replace("Z","+00:00"))
-        if stamp.tzinfo is None or not 2015<=stamp.astimezone(timezone.utc).year<=2099:
-            return out
-        credit="Contains modified Copernicus Sentinel data" if modified else "Copernicus Sentinel data"
-        out["attribution"]=f"{credit} {stamp.astimezone(timezone.utc).year}"
-    except (ValueError,OverflowError):
-        pass
-    return out
+    return {"rights_reference": S2_DATA_NOTICE, "archive_reference": S2_COG_REGISTRY,
+            "collection_reference": S2_C1_COLLECTION,
+            "policy_scope": "Earth Search Sentinel-2 Collection 1 Level-2A only",
+            **_sentinel_attribution(observed_at, modified)}
 
 
 def _token(value: str) -> str:
@@ -145,10 +152,15 @@ def _stac_record(source: str, collection: str, item: dict[str, Any]) -> dict[str
                        "access": "public_asset_link" if url else SAFETY[source][0]})
     observed_at = props.get("datetime") or props.get("start_datetime")
     rights = sentinel_c1_rights(source, collection, observed_at)
+    if (source, collection) == ("planetary_computer", "sentinel-2-l2a"):
+        rights = {"rights_reference": S2_DATA_NOTICE, "collection_reference": PC_S2_COLLECTION,
+                  "policy_scope": "Planetary Computer Sentinel-2 Level-2A only; asset access is separate.",
+                  **_sentinel_attribution(observed_at)}
     record = {
         "source": source, "dataset_id": collection, "product_id": native_id, **rights,
         **({"provider_route": "landsatlook_stac"} if source=="usgs_earthexplorer" else
-           {"provider_route":"sentinel2_c1_public_cog"} if rights else {}),
+           {"provider_route":"sentinel2_c1_public_cog"} if rights and source=="earth_search" else
+           {"provider_route":"planetary_computer_sentinel2_stac"} if rights and source=="planetary_computer" else {}),
         "source_url": landing, "citation": landing,
         "observed_at": observed_at,
         "observed_until": props.get("end_datetime"), "published_at": props.get("published"),
@@ -191,6 +203,20 @@ def _asf_record(item: dict[str, Any]) -> dict[str, Any]:
                                  "output": "geojson"})
     download = _url(props.get("url"), {"asf.alaska.edu", "datapool.asf.alaska.edu",
                                      "uavsar.asf.alaska.edu", "nisar.asf.alaska.edu"})
+    scope = {}
+    if props.get("platform") == "Sentinel-1A" and props.get("processingLevel") == "GRD_HD":
+        expected = f"https://datapool.asf.alaska.edu/GRD_HD/SA/{scene}.zip"
+        if not ASF_GRD_HD_SCENE.fullmatch(scene) or native_id != scene + "-GRD_HD" or download != expected:
+            download = None
+        else:
+            scope = {"download_policy_scope": "ASF Sentinel-1A IW GRD_HD product ZIP",
+                     "download_guide": ASF_LOGIN_GUIDE, "rights_reference": S2_DATA_NOTICE,
+                     "distributor": "Alaska Satellite Facility DAAC"}
+            acquired = props.get("startTime")
+            stamp = scene.split("_")[4]
+            same_timestamp = f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}T{stamp[9:11]}:{stamp[11:13]}:{stamp[13:15]}Z"
+            if acquired == same_timestamp and 2014 <= int(stamp[:4]) <= 2099:
+                scope["attribution"] = f"Copernicus Sentinel data {acquired[:4]}"
     assets = [{"asset_id": "product", "url": download, "access": "earthdata_login"}] if download else []
     return {"source": "asf", "dataset_id": props.get("platform"), "product_id": native_id, "scene_id": scene,
             "source_url": url, "citation": url, "observed_at": props.get("startTime"),
@@ -198,7 +224,7 @@ def _asf_record(item: dict[str, Any]) -> dict[str, Any]:
             "instrument": props.get("sensor"), "product_level": props.get("processingLevel"),
             "polarization": props.get("polarization"), "orbit_direction": props.get("flightDirection"),
             "asset_ids": [x["asset_id"] for x in assets], "assets": assets, "access": SAFETY["asf"][0],
-            "access_note": SAFETY["asf"][1]}
+            "access_note": SAFETY["asf"][1], **scope}
 
 def _search_one(source, collection, bounds, interval, cloud, limit):
     if source in BASES:

@@ -1,3 +1,4 @@
+import json
 import unittest
 from datetime import date
 from unittest.mock import patch
@@ -56,15 +57,44 @@ class SpaceToolsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             get_solar_activity(date(2024, 1, 1), DAY)
 
+    def test_donki_flare_version_and_catalogue_context(self):
+        self.upstream.return_value = [{
+            "flrID": "fixture", "link": "https://ccmc.gsfc.nasa.gov/DONKI/view/FLR/123/-1",
+            "versionId": 2, "catalog": "M2M_CATALOG", "activeRegionNum": 13842,
+            "note": "upstream text not copied"
+        }]
+        r = get_solar_activity(DAY, DAY)
+        row, = r["results"]
+        self.assertEqual(row["source_url"], "https://ccmc.gsfc.nasa.gov/DONKI/events/123/2/")
+        self.assertEqual(row["native_version"], 2)
+        self.assertEqual(row["event_status"], "historical_research_catalogue")
+        self.assertIn("not an operational alert", r["warnings"][0])
+        self.assertNotIn("note", row)
+        self.upstream.return_value[0]["link"] = "https://ccmc.gsfc.nasa.gov.evil.invalid/DONKI/view/FLR/123/-1"
+        row, = get_solar_activity(DAY, DAY)["results"]
+        self.assertTrue(row["source_url"].startswith("https://ccmc.gsfc.nasa.gov/DONKI-API/get/FLR?"))
+        self.assertNotIn("native_version", row)
+
+    def test_donki_bad_identifiers_are_not_empty_results(self):
+        for body in ([None], [{"flrID": 23}], [{"flrID": ""}]):
+            self.upstream.return_value = body
+            self.assertEqual(get_solar_activity(DAY, DAY)["status"], "error")
+
     def test_noaa_observation_status(self):
-        self.upstream.return_value = [{"time_tag":"2024-05-10T00:00:00", "kp":3, "observed":"observed"},
-                                      {"time_tag":"2024-05-10T03:00:00", "kp":4, "observed":"predicted"}]
-        row = get_space_weather("predicted")["results"][0]
+        fixture = [{"time_tag":"2024-05-10T00:00:00", "kp":3, "observed":"observed", "noaa_scale":None},
+                   {"time_tag":"2024-05-10T03:00:00", "kp":4, "observed":"predicted", "noaa_scale":None}]
+        with patch("space_tools.http_bytes", return_value=json.dumps(fixture).encode()):
+            row, = get_space_weather("predicted")["results"]
         self.assertIsNone(row["observed_at"])
         self.assertEqual(row["observation_type"], "predicted")
+        self.assertEqual(row["valid_at"], "2024-05-10T03:00:00Z")
 
     def test_jpl_date_table(self):
-        self.upstream.return_value = {"result":"""
+        self.upstream.return_value = {"signature":{"source":"NASA/JPL Horizons API","version":"1.2"},
+                                      "result":"""
+Target body name: Mars (499) {source: mar099}
+Center body name: Earth (399) {source: DE441}
+Center-site name: GEOCENTRIC
 Date__(UT)__HR:MN, , , R.A._(a-app), DEC_(a-app),
 $$SOE
 2024-May-10 00:00, , , 7.09591, 1.70224,
@@ -74,6 +104,13 @@ $$EOE
         r = get_ephemeris("Mars", DAY, DAY)
         self.assertEqual(r["results"], [{"valid_at":"2024-May-10 00:00", "ra_deg":7.09591, "dec_deg":1.70224}])
         self.assertEqual(self.upstream.call_args.kwargs["params"]["CENTER"], "'500@399'")
+        self.assertEqual(self.upstream.call_args.kwargs["params"]["CAL_TYPE"], "GREGORIAN")
+        fixture = self.upstream.return_value["result"]
+        for a,b in (("Earth (399)", "Earth (3)"), ("Mars (499)", "Jupiter (599)"),
+                    ("2024-May-11", "2024-May-10"), ("7.09591", "nan"),
+                    ("R.A._(a-app)", "R.A._(ICRF)")):
+            self.upstream.return_value["result"] = fixture.replace(a,b)
+            self.assertEqual(get_ephemeris("Mars", DAY, DAY)["status"], "error")
         with self.assertRaises(ValueError):
             get_ephemeris("ISS", DAY, DAY)
 
@@ -85,12 +122,16 @@ $$EOE
         self.assertEqual(search_asteroids("Ceres", near_earth_only=True)["status"], "empty")
 
     def test_launch_filter_and_pagination(self):
+        uuid = "d0fa4bb2-80ea-4808-af08-7785dde53bf6"
         self.upstream.return_value = {"results":[{"id":"a","name":"NROL-9"},
-                                                   {"id":"b","name":"Apollo","mission":{"type":"Human Exploration","description":"civilian mission"}}],
+                                                   {"id":"bad/url","name":"Other"},
+                                                   {"id":uuid,"url":"https://do-not-follow.example",
+                                                    "name":"Webb","mission":{"type":"Astrophysics","description":"civilian mission"}}],
                                       "next":"https://do-not-follow.example"}
-        r = search_launches(limit=2)
-        self.assertEqual([x["product_id"] for x in r["results"]], ["b"])
-        self.assertEqual(r["next_cursor"], 2)
+        r = search_launches(limit=3)
+        self.assertEqual([x["product_id"] for x in r["results"]], [uuid])
+        self.assertEqual(r["results"][0]["source_url"], "https://ll.thespacedevs.com/2.3.0/launches/"+uuid+"/")
+        self.assertEqual(r["next_cursor"], 3)
         self.assertNotIn("description", r["results"][0])
         self.assertNotIn("offset", self.upstream.call_args.kwargs["params"])
 
@@ -102,6 +143,42 @@ $$EOE
         r = search_technical_reports("thermal materials")
         self.assertEqual([x["product_id"] for x in r["results"]], ["321"])
         self.assertNotIn("downloads", r["results"][0])
+
+    def test_exact_ntrs_lunar_citation_only_exposes_public_catalogue(self):
+        citation = "19700000726"
+        self.upstream.return_value = {
+            "id": 19700000726, "title": "Apollo 11 - Preliminary science report",
+            "otherReportNumbers": ["NASA-SP-214"], "distribution": "PUBLIC",
+            "disseminated": "DOCUMENT_AND_METADATA",
+            "copyright": {"determinationType": "GOV_PUBLIC_USE_PERMITTED",
+                          "containsThirdPartyMaterial": False},
+            "downloads": [{"name": citation + ".pdf", "draft": False, "mimetype": "application/pdf",
+                           "links": {"original": f"/api/citations/{citation}/downloads/{citation}.pdf"}}],
+        }
+        r = search_technical_reports(citation_id=citation)
+        row, = r["results"]
+        self.assertTrue(row["pdf_catalogued"])
+        self.assertEqual(row["report_number"], "NASA-SP-214")
+        self.assertEqual(row["source_url"], "https://ntrs.nasa.gov/citations/" + citation)
+        self.assertNotIn("downloads", row)
+        self.assertEqual(row["archive_copy"]["kind"], "separate_archive_copy")
+        self.assertEqual(row["archive_copy"]["pdf_url"], "https://www.lpi.usra.edu/lunar/documents/NASA-SP-214.pdf")
+        self.assertIn("did not retrieve PDF bytes", r["warnings"][0])
+        self.upstream.return_value["downloads"][0]["links"]["original"] = "https://other.invalid/report.pdf"
+        bad = search_technical_reports(citation_id=citation)["results"][0]
+        self.assertFalse(bad["pdf_catalogued"])
+        self.assertIsNone(bad["archive_copy"])
+        self.upstream.return_value["copyright"]["containsThirdPartyMaterial"] = True
+        self.assertEqual(search_technical_reports(citation_id=citation)["status"], "rights_restricted")
+        self.upstream.return_value["id"] = 123
+        self.assertEqual(search_technical_reports(citation_id=citation)["status"], "error")
+
+    def test_exact_ntrs_rejects_arbitrary_requests(self):
+        for opts in ({"citation_id": "../downloads"}, {"citation_id": "19700000726", "query": "Moon"},
+                     {"citation_id": "19700000726", "offset": 5}):
+            with self.assertRaises(ValueError):
+                search_technical_reports(**opts)
+        self.upstream.assert_not_called()
 
 
 if __name__ == "__main__":

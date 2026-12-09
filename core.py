@@ -25,12 +25,12 @@ HOSTS=frozenset({urlsplit(r["url"]).hostname for r in read_registry() if r["url"
  "cmr.earthdata.nasa.gov","gibs.earthdata.nasa.gov","api.daac.asf.alaska.edu","ssd-api.jpl.nasa.gov",
  "ssd.jpl.nasa.gov","stac.astrogeology.usgs.gov","astrogeo-ard.s3-us-west-2.amazonaws.com","pds.mcp.nasa.gov","pds.nasa.gov","pds-geosciences.wustl.edu",
  "ccmc.gsfc.nasa.gov","services.swpc.noaa.gov","ll.thespacedevs.com","ntrs.nasa.gov",
- "api.crossref.org","api.datacite.org","images-api.nasa.gov","api.helioviewer.org","data.nasa.gov","export.arxiv.org","gwosc.org","www.gw-openscience.org","dataverse.harvard.edu",
+ "api.crossref.org","api.datacite.org","images-api.nasa.gov","images-assets.nasa.gov","api.helioviewer.org","data.nasa.gov","export.arxiv.org","gwosc.org","www.gw-openscience.org","dataverse.harvard.edu",
  "opendata.auger.org","osdr.nasa.gov","e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com",
  "e84-earth-search-sentinel-data.s3.amazonaws.com","s3.us-west-2.amazonaws.com","trek.nasa.gov",
- "lambda.gsfc.nasa.gov","archive.eso.org","cdaweb.gsfc.nasa.gov",
+ "lambda.gsfc.nasa.gov","archive.eso.org","dataportal.eso.org","cdaweb.gsfc.nasa.gov",
  "celestrak.org","gcn.nasa.gov","api.eumetsat.int","bhoonidhi-api.nrsc.gov.in","m2m.cr.usgs.gov","landsatlook.usgs.gov",
- "www.ncei.noaa.gov","data.sdss.org","api.nasa.gov","sky.esa.int","gea.esac.esa.int","irsa.ipac.caltech.edu","ps1images.stsci.edu"
+ "www.ncei.noaa.gov","data.sdss.org","api.nasa.gov","sky.esa.int","skies.esac.esa.int","gea.esac.esa.int","irsa.ipac.caltech.edu","ps1images.stsci.edu"
 })
 IDENTITY=os.environ.get("UNIVERSE_UPSTREAM_CONTACT","").strip()
 UA="UniverseMCP/0.3"+(f" ({IDENTITY})" if IDENTITY and all(32 <= ord(c) < 127 for c in IDENTITY) else "")
@@ -101,6 +101,8 @@ def _fetch(url,params=None,payload=None,form=None,headers=None,cap=2_000_000,*,c
             if delay>0: time.sleep(delay)
             try:
                 with build_opener(NoRedirect()).open(req,timeout=timeout) as response:
+                    if host=="celestrak.org" and response.status!=200:
+                        raise UpstreamError("unexpected_response",response.status)
                     data=response.read(cap+1)
                     if len(data)>cap:
                         raise UpstreamError("response_over_byte_cap",response.status)
@@ -166,6 +168,12 @@ def lookup(stable_id):
     if record and record.get("source")=="noaa_ncei":
         station=record.get("station")
         if not isinstance(station,str) or not re.fullmatch(r"US[A-Z0-9]{9}",station):
+            return None
+    if record and record.get("source")=="nasa_osdr":
+        transport_keys={"source","product_id","record_id","source_url","title","mission_start_date",
+                        "mission_end_date","attribution","access"}
+        if (set(record)!=transport_keys or record.get("access")!="public_transport_metadata_only"
+                or record.get("product_id")!="SpaceX-8"):
             return None
     return record
 

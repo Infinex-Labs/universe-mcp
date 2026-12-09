@@ -14,7 +14,7 @@ class AstroToolsTest(unittest.TestCase):
         self.addCleanup(patcher.stop)
 
     def test_simbad_alias_and_mirror_are_explicit(self):
-        mock = [UpstreamError("test"), b"oid,main_id,ra,dec,otype\n42,M  31,10.68,41.27,G\n", b"id\nM 31\nNGC 224\n"]
+        mock = [UpstreamError("test"), b"oid,main_id,ra,dec,otype,coo_bibcode\n42,M  31,10.68,41.27,G,2006AJ....131.1163S\n", b"id\nM 31\nNGC 224\n"]
         with patch.object(a, "http_bytes", side_effect=mock) as http:
             out = a.get_object_details("M 31")
         self.assertEqual(out["status"], "success")
@@ -23,6 +23,17 @@ class AstroToolsTest(unittest.TestCase):
         self.assertEqual(out["results"][0]["product_id"], "42")
         self.assertEqual(out["results"][0]["record_id"], "simbad:handle")
         self.assertEqual(http.call_args_list[1].args[0], a.SIMBAD_MIRROR)
+        self.assertIn("i.id='M  31'", http.call_args_list[1].kwargs["params"]["QUERY"])
+        credit = out["results"][0]["attribution"]
+        self.assertEqual(credit["database_licence"], "ODbL-1.0")
+        self.assertEqual(credit["coordinate_reference"]["bibcode"], "2006AJ....131.1163S")
+
+    def test_compact_messier_names_use_tap_canonical_padding(self):
+        with patch.object(a, "http_bytes", return_value=b"oid,main_id\n") as http:
+            for query, canonical in (("m1", "M   1"), ("M31", "M  31"), ("M110", "M 110"),
+                                     ("M111", "M111"), ("NGC 224", "NGC 224")):
+                self.assertEqual(a.search_astronomical_objects(name=query)["status"], "empty")
+                self.assertIn(f"i.id='{canonical}'", http.call_args.kwargs["params"]["QUERY"])
 
     def test_bad_input_is_not_sent(self):
         with patch.object(a, "http_bytes") as http:

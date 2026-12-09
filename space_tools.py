@@ -14,12 +14,19 @@ from core import UpstreamError, http_bytes, http_json, remember, result
 PDS = "https://pds.mcp.nasa.gov/api/search/1/products"
 ASTROGEO = "https://stac.astrogeology.usgs.gov/api/search"
 DONKI = "https://ccmc.gsfc.nasa.gov/DONKI-API/get"
+DONKI_SITE = "https://ccmc.gsfc.nasa.gov"
+DONKI_RULES = DONKI_SITE + "/tools/DONKI/#donki-rules-of-the-road"
 SWPC = "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json"
 SBDB = "https://ssd-api.jpl.nasa.gov/sbdb.api"
 SBQ = "https://ssd-api.jpl.nasa.gov/sbdb_query.api"
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
 LL2 = "https://ll.thespacedevs.com/2.3.0"
-NTRS = "https://ntrs.nasa.gov/api/citations/search"
+LL2_LAUNCH_ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", re.ASCII)
+NTRS_BASE = "https://ntrs.nasa.gov"
+NTRS = NTRS_BASE + "/api/citations/search"
+NTRS_APOLLO_SCIENCE = "19700000726"
+_NTRS_LPI_INDEX = "https://www.lpi.usra.edu/lunar/documents/"
+_NTRS_LPI_PDF = _NTRS_LPI_INDEX + "NASA-SP-214.pdf"
 JPL_LOCK = Lock()
 BODIES = {"mercury": "199", "venus": "299", "moon": "301", "mars": "499", "jupiter": "599",
           "saturn": "699", "uranus": "799", "neptune": "899", "pluto": "999", "sun": "10"}
@@ -188,7 +195,7 @@ def get_planetary_data(body: str = "mars", product_id: str = "", collection: str
 
 def get_solar_activity(start: date, end: date,
                        kind: Literal["FLR", "CME", "GST", "SEP"] = "FLR", limit: int = 10) -> dict[str, Any]:
-    """Retrieve bounded historical solar-event records from NASA CCMC DONKI."""
+    """Retrieve bounded NASA CCMC DONKI historical research records, not operational forecasts."""
     _bounded(limit)
     _window(start, end, 30)
     keys = {"FLR": ("flrID", "beginTime"), "CME": ("activityID", "startTime"),
@@ -201,14 +208,36 @@ def get_solar_activity(start: date, end: date,
         if not isinstance(raw, list):
             raise TypeError("Expected solar event list")
         id_key, time_key = keys[kind]
-        rows = [_record("nasa_donki", x[id_key], url + "?" + urlencode({"startDate": str(start), "endDate": str(end)}), event_type=kind,
-                        event_status="observed_event_catalogue", observed_at=x.get(time_key),
-                        instrument=x.get("instruments"), class_type=x.get("classType"),
-                        peak_at=x.get("peakTime"))
-                for x in raw[:limit] if x.get(id_key)]
+        query_url = url + "?" + urlencode({"startDate": str(start), "endDate": str(end)})
+        rows = []
+        for x in raw[:limit]:
+            if not isinstance(x, dict) or not isinstance(x.get(id_key), str) or not x[id_key]:
+                raise TypeError("Expected a native solar event identifier")
+            fields = {}
+            event_url = query_url
+            if kind == "FLR":
+                # Only construct links for this exact NASA origin and native event/version.
+                link = x.get("link")
+                match = re.fullmatch(re.escape(DONKI_SITE) + r"/DONKI/view/FLR/([1-9][0-9]{0,11})/-1",
+                                     link) if isinstance(link, str) else None
+                version = x.get("versionId")
+                if match and type(version) is int and 0 < version <= 999999:
+                    event_url = f"{DONKI_SITE}/DONKI/events/{match[1]}/{version}/"
+                    fields["native_version"] = version
+                fields.update(catalog=x.get("catalog"), end_at=x.get("endTime"),
+                              source_location=x.get("sourceLocation"),
+                              active_region_number=x.get("activeRegionNum"))
+            rows.append(_record("nasa_donki", x[id_key], event_url, event_type=kind,
+                                event_status="historical_research_catalogue", observed_at=x.get(time_key),
+                                instrument=x.get("instruments"), class_type=x.get("classType"),
+                                peak_at=x.get("peakTime"), access_policy_url=DONKI_RULES,
+                                credit="NASA CCMC DONKI", **fields))
+        warnings = ["Historical research catalogue, not an operational alert or original instrument data."]
+        if len(raw) > limit:
+            warnings.append("Results truncated; request a narrower time window.")
         return result("partial" if len(raw)>limit else ("success" if rows else "empty"),
                       source="nasa_donki", results=rows,
-                      warnings=["Results truncated; request a narrower time window."] if len(raw)>limit else [])
+                      warnings=warnings)
     except (UpstreamError, KeyError, TypeError, AttributeError) as exc:
         return _error("nasa_donki", exc)
 
@@ -309,11 +338,51 @@ def search_asteroids(name: str = "", near_earth_only: bool = False,
         return _error("jpl_small_bodies", exc)
 
 
+_MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+_HORIZONS_COLS = ["Date__(UT)__HR:MN", "", "", "R.A._(a-app)", "DEC_(a-app)", ""]
+
+
+def _horizons_observer_rows(report, target_id, start, end, step):
+    before, begin, rest = report.partition("$$SOE")
+    table, finish, _ = rest.partition("$$EOE")
+    if not begin or not finish or "$$SOE" in rest:
+        raise ValueError("Missing or ambiguous observer table markers")
+    if not re.search(r"^Target body name: [^\n]*?\(" + target_id + r"\)(?:\s|$)", before, re.M):
+        raise ValueError("Unexpected target in Horizons response")
+    if not re.search(r"^Center body name: Earth \(399\)(?:\s|$)", before, re.M) or not re.search(
+        r"^Center-site name: GEOCENTRIC\s*$", before, re.M
+    ):
+        raise ValueError("Unexpected observing origin")
+    heading = next((line for line in reversed(before.splitlines()) if "Date__" in line), "")
+    columns = [cell.strip() for cell in next(csv.reader([heading]))]
+    if columns != _HORIZONS_COLS:
+        raise ValueError("Unexpected Horizons observer columns")
+    rows = [list(map(str.strip, row)) for row in csv.reader(table.strip().splitlines())]
+    schedule = [start + timedelta(days=k) for k in range(0, (end - start).days + 2, step)]
+    if len(rows) != len(schedule):
+        raise ValueError("Horizons interval is incomplete or unexpectedly long")
+    values = []
+    for row, sample in zip(rows, schedule):
+        expected = f"{sample.year:04d}-{_MONTHS[sample.month - 1]}-{sample.day:02d} 00:00"
+        if len(row) != 6 or row[0] != expected or row[1] or row[2] or row[5]:
+            raise ValueError("Unexpected Horizons sample date or layout")
+        if row[3:5] == ["n.a.", "n.a."]:
+            continue
+        ra, dec = float(row[3]), float(row[4])
+        if not (math.isfinite(ra) and math.isfinite(dec) and 0 <= ra < 360 and -90 <= dec <= 90):
+            raise ValueError("Invalid apparent coordinate")
+        if sample <= end:
+            values.append({"valid_at": row[0], "ra_deg": ra, "dec_deg": dec})
+    return values, columns
+
+
 def get_ephemeris(body: str, start: date, end: date, step_days: int = 1) -> dict[str, Any]:
     """Get geocentric apparent RA/Dec for natural Solar System bodies; not spacecraft tracking."""
     _window(start, end, 60)
     if not 1 <= step_days <= 30:
         raise ValueError("step_days must be in [1, 30]")
+    if end == date.max:
+        raise ValueError("The end date must allow a one-day query boundary")
     body = body.strip().lower()
     if body not in BODIES:
         raise ValueError("Choose an allowed natural solar-system body")
@@ -321,26 +390,21 @@ def get_ephemeris(body: str, start: date, end: date, step_days: int = 1) -> dict
               "MAKE_EPHEM": "YES", "EPHEM_TYPE": "OBSERVER", "CENTER": "'500@399'",
               "START_TIME": str(start), "STOP_TIME": str(end + timedelta(days=1)),
               "STEP_SIZE": f"'{step_days} d'", "QUANTITIES": "'2'",
-              "ANG_FORMAT": "DEG", "CSV_FORMAT": "YES"}
+              "ANG_FORMAT": "DEG", "CSV_FORMAT": "YES", "CAL_TYPE": "GREGORIAN",
+              "TIME_DIGITS": "MINUTES"}
     try:
         obj = _jpl(HORIZONS, params)
         report = obj["result"]
-        before, delim, rest = report.partition("$$SOE")
-        table, delim_end, _ = rest.partition("$$EOE")
-        if not (delim and delim_end):
-            return result("error", source="jpl_horizons", warnings=["Horizons returned no valid ephemeris table."])
-        rows = [list(map(str.strip, row)) for row in csv.reader(table.strip().splitlines()) if row]
-        # Horizons STOP_TIME is inclusive; omit the extra end-boundary sample.
-        if rows and rows[-1][0].split()[0] == (end + timedelta(days=1)).strftime("%Y-%b-%d"):
-            rows.pop()
-        # Include the original column headings; the upstream inserts marker columns.
-        heading = next((x.strip() for x in reversed(before.splitlines()) if "Date__" in x), "")
-        values = [{"valid_at": r[0], "ra_deg": float(r[3]), "dec_deg": float(r[4])}
-                  for r in rows if len(r) >= 5 and r[3] not in ("", "n.a.") and r[4] not in ("", "n.a.")]
+        signature = obj["signature"]
+        if signature.get("source") != "NASA/JPL Horizons API":
+            raise ValueError("Unexpected Horizons response signature")
+        values, columns = _horizons_observer_rows(report, BODIES[body], start, end, step_days)
         return result("success" if values else "empty", source="jpl_horizons", body=body, frame="geocentric apparent",
+                      observer="Earth geocentre (399)", calendar="Gregorian", angle_units="deg",
                       time_scale="UT (Horizons observer output)", source_url=HORIZONS+"?"+urlencode(params),
-                      upstream_columns=next(csv.reader([heading]), []), results=values,
-                      upstream_signature=obj.get("signature"))
+                      upstream_columns=columns, results=values, upstream_signature=signature,
+                      credit="NASA/JPL Horizons",
+                      warnings=["Apparent sky position of a natural body, not a ground-based pointing solution."])
     except (UpstreamError, KeyError, TypeError, AttributeError, ValueError) as exc:
         return _error("jpl_horizons", exc)
 
@@ -364,7 +428,15 @@ def _launch_list(path, kind, name, limit, offset, params=None):
             if WEAPON_TERMS.search(" ".join((source_name, str(mission.get("name") or ""), str(desc)))):
                 continue
             native_id = x["id"]
-            row = _record("launch_library", native_id, url + quote(str(native_id), safe="") + "/",
+            if kind == "launch":
+                if not isinstance(native_id, str) or not LL2_LAUNCH_ID.fullmatch(native_id):
+                    continue
+                # List routes (previous/upcoming) are not canonical detail routes.
+                # Build the citation from the validated ID, not an upstream URL.
+                canonical = LL2 + "/launches/" + native_id + "/"
+            else:
+                canonical = url + quote(str(native_id), safe="") + "/"
+            row = _record("launch_library", native_id, canonical,
                           record_type=kind, name=source_name,
                           mission_name=mission.get("name"), mission_type=mission.get("type"),
                           time=x.get("net") or x.get("start"), end_time=x.get("end"),
@@ -394,10 +466,49 @@ def search_launches(name: str = "", period: Literal["past", "upcoming", "all"] =
     return _launch_list(path, "launch", name, limit, offset)
 
 
-def search_technical_reports(query: str, limit: int = 5, offset: int = 0) -> dict[str, Any]:
-    """Search public NASA NTRS civilian research report metadata, with authoritative landing links."""
+def _ntrs_lunar_report():
+    native_id = NTRS_APOLLO_SCIENCE
+    landing = f"{NTRS_BASE}/citations/{native_id}"
+    raw = http_json(f"{NTRS_BASE}/api/citations/{native_id}")
+    if str(raw.get("id")) != native_id or "NASA-SP-214" not in (raw.get("otherReportNumbers") or []):
+        raise ValueError("Expected the exact NTRS lunar science report")
+    rights = raw.get("copyright") or {}
+    if (raw.get("distribution") != "PUBLIC" or raw.get("disseminated") != "DOCUMENT_AND_METADATA"
+        or rights.get("determinationType") != "GOV_PUBLIC_USE_PERMITTED"
+        or rights.get("containsThirdPartyMaterial") is not False):
+        return result("rights_restricted", source="nasa_ntrs", source_url=landing, results=[],
+                      warnings=["The exact citation does not confirm public-use clearance for this PDF."])
+    expected = f"/api/citations/{native_id}/downloads/{native_id}.pdf"
+    entries = raw.get("downloads") or []
+    pdf_available = any(x.get("name") == native_id + ".pdf" and x.get("draft") is False
+                        and x.get("mimetype") == "application/pdf"
+                        and (x.get("links") or {}).get("original") == expected for x in entries)
+    pubs = raw.get("publications") or []
+    archive = ({"provider": "Lunar and Planetary Institute", "kind": "separate_archive_copy",
+                "source_url": _NTRS_LPI_INDEX, "pdf_url": _NTRS_LPI_PDF}
+               if pdf_available else None)
+    metadata = _record("nasa_ntrs", native_id, landing, title=raw.get("title"),
+                       document_type=raw.get("stiType"), distribution="PUBLIC",
+                       published_at=pubs[0].get("publicationDate") if pubs else None,
+                       report_number="NASA-SP-214", copyright_status="GOV_PUBLIC_USE_PERMITTED",
+                       pdf_catalogued=pdf_available, archive_copy=archive, credit="NASA Technical Reports Server")
+    return _response("nasa_ntrs", [metadata],
+                     warnings=["Use the NASA citation for the original; the MCP did not retrieve PDF bytes.",
+                               "The LPI link, when present, is a separate archived scan, not the NTRS original."])
+
+
+def search_technical_reports(query: str = "", limit: int = 5, offset: int = 0,
+                             citation_id: str | None = None) -> dict[str, Any]:
+    """Search public civilian NASA NTRS reports, or resolve the verified lunar science citation 19700000726."""
     _bounded(limit, offset)
     query = _text(query, 160)
+    if citation_id is not None:
+        if citation_id != NTRS_APOLLO_SCIENCE or query or offset:
+            raise ValueError("Exact citation mode currently supports 19700000726 without a query or offset")
+        try:
+            return _ntrs_lunar_report()
+        except (UpstreamError, KeyError, TypeError, AttributeError, ValueError) as exc:
+            return _error("nasa_ntrs", exc)
     if not query or WEAPON_TERMS.search(query):
         raise ValueError("Supply a civilian scientific or engineering topic")
     if offset % limit:
@@ -417,7 +528,7 @@ def search_technical_reports(query: str, limit: int = 5, offset: int = 0) -> dic
             rows.append(_record("nasa_ntrs", native_id, f"https://ntrs.nasa.gov/citations/{native_id}",
                                 title=title, document_type=x.get("stiType"),
                                 published_at=x.get("publicationDate") or (x.get("publication") or {}).get("publicationDate"),
-                                copyright=copyright_status))
+                                copyright=copyright_status, distribution=x.get("distribution")))
         count = int((raw.get("stats") or {}).get("total") or 0)
         continuation = offset + limit if offset+limit < min(count, 501) else None
         return _response("nasa_ntrs", rows, continuation,

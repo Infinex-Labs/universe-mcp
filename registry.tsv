@@ -10,7 +10,7 @@ noaa_ncei	earth	mixed	https://www.ncei.noaa.gov/support/access-data-service-api-
 asf	earth	mixed	https://docs.asf.alaska.edu/api/basics/	json	https://api.daac.asf.alaska.edu/services/search/param?platform=Sentinel-1&maxResults=1&output=geojson	features.0.properties.sceneName
 isro_bhoonidhi	earth	account	https://bhoonidhi.nrsc.gov.in/bhoonidhi-api/index.html			
 jaxa_gportal	earth	mixed	https://eolp.jaxa.jp/webapi/references/csw.html	xml	https://gpwos1.jaxa.jp/examind/api/WS/csw/preview/opensearch?service=CSW&version=3.0.0&q=sst	GetRecordsResponse/SearchResults
-eumetsat	earth	mixed	https://user.eumetsat.int/resources/user-guides/data-store-detailed-guide	json	https://api.eumetsat.int/data/browse/1.0.0/collections?format=json	links.0
+eumetsat	earth	mixed	https://user.eumetsat.int/resources/user-guides/data-store-detailed-guide	json	https://api.eumetsat.int/data/browse/2.0.0/collections?format=json	links.0
 mast	astronomy	mixed	https://mast.stsci.edu/api/v0/_services.html	jsonpost	https://mast.stsci.edu/api/v0/invoke	data.0.obsid
 simbad	astronomy	public	https://cds.unistra.fr/	csv	https://simbad.idia.ac.za/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+TOP+1+main_id+FROM+ident+JOIN+basic+ON+oidref%3Doid+WHERE+id%3D%27M+31%27	main_id
 vizier	astronomy	public	https://vizier.unistra.fr/vizier/vizHelp/	xml	https://vizier.cfa.harvard.edu/viz-bin/votable?-source=I%2F355%2Fgaiadr3&-c=279.2347+%2B38.7837&-c.rs=5&-out.max=1	VOTABLE/RESOURCE
@@ -38,10 +38,10 @@ spdf	heliophysics	public	https://cdaweb.gsfc.nasa.gov/WebServices/	json	https://
 gwosc	astronomy	public	https://gwosc.org/api/	json	https://gwosc.org/api/v2/events/GW150914	name=GW150914
 icecube	astronomy	public_subset	https://icecube.wisc.edu/science/data-releases/	json	https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/MMIIZA	data.latestVersion.datasetPersistentId
 breakthrough_listen	astronomy	public_subset	https://breakthroughinitiatives.org/opendatasearch	fits	https://seti.berkeley.edu/assets/files/ucb-amp194.fits	SIMPLE  =
-nasa_osdr	space_biology	public_subset	https://www.nasa.gov/osdr-api/	json	https://osdr.nasa.gov/geode-py/ws/api/mission/SpaceX-8	identifier
+nasa_osdr	space_biology	public_subset	https://www.nasa.gov/osdr-api/	manual		
 nasa_ntrs	literature	public_subset	https://ntrs.nasa.gov/api/openapi/	json	https://ntrs.nasa.gov/api/citations/search?q=Apollo&page.size=1	results.0.id
 arxiv	literature	public	https://info.arxiv.org/help/api/user-manual.html	xml	https://export.arxiv.org/api/query?id_list=astro-ph/9805201&max_results=1	feed/entry
 nasa_ads	literature	key	https://ui.adsabs.harvard.edu/help/api/			
-celestrak	spaceflight	public_subset	https://celestrak.org/NORAD/documentation/gp-data-formats.php	csv	https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=CSV	NORAD_CAT_ID
+celestrak	spaceflight	public_subset	https://celestrak.org/NORAD/documentation/gp-data-formats.php	manual		
 space_track	spaceflight	account	https://www.space-track.org/documentation			
 launch_library	spaceflight	mixed	https://ll.thespacedevs.com/docs	json	https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=1	results.0.id

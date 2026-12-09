@@ -31,6 +31,10 @@ async def run(live=False):
             assert payload(report)["status"]=="sign_in_required"
             report=await session.call_tool("search_active_fires",{"west":77.10,"south":28.55,"east":77.30,"north":28.75})
             assert payload(report)["status"]=="credential_required" and payload(report)["access"]["credential_name"]=="FIRMS MAP_KEY"
+            archive=await session.call_tool("get_archive_access",{"source":"esasky","operation":"search"})
+            status=payload(archive)
+            assert not archive.isError and status["status"]=="source_verification_pending"
+            assert {r["source"] for r in status["suggested_alternatives"]}=={"mast","irsa"}
             response=await session.call_tool("calculate_redshift_distance",{"redshift":[0,0.1]})
             assert payload(response)["status"]=="success",response
             assert 460<payload(response)["results"]["luminosity_distance_mpc"][1]<490,response

@@ -56,7 +56,7 @@
   },
   "asf": {
     "tool": "search_earth_observations",
-    "coverage": "Search plus exact metadata; protected download link-out",
+    "coverage": "Public search and exact Sentinel-1A IW GRD_HD sample metadata with attribution, and link-out to the matching Earthdata-protected ASF ZIP. No SAR ZIP bytes verified.",
     "stage": "implemented_or_link_out_subset"
   },
   "isro_bhoonidhi": {
@@ -90,7 +90,7 @@
   },
   "simbad": {
     "tool": "search_astronomical_objects",
-    "coverage": "Object lookup with explicit mirror fallback",
+    "coverage": "Bounded native object identifiers, ICRS coordinates and references, with explicit mirror fallback and cited database terms. M1 and M31 matched across official mirrors.",
     "stage": "implemented_or_link_out_subset"
   },
   "vizier": {
@@ -99,8 +99,8 @@
     "stage": "implemented_or_link_out_subset"
   },
   "ned": {
-    "tool": "search_astronomical_objects",
-    "coverage": "Public object/cone lookup",
+    "tool": "get_ned_redshift_measurements",
+    "coverage": "Bounded original heliocentric redshift rows with uncertainty, units, flags and measurement bibcodes via the current NED API; M31 UZC matched against HEASARC. Separate TAP preferred-name/cone lookup; no spectra or bulk reuse claim.",
     "stage": "implemented_or_link_out_subset"
   },
   "irsa": {
@@ -120,18 +120,20 @@
   },
   "esasky": {
     "tool": "get_archive_access",
-    "coverage": "Official programmatic guidance; representative observation search not yet verified",
+    "coverage": "Official ESASky guidance and opt-in links to verified optical/near-infrared routes at separate archives. Native observations remain unverified.",
     "stage": "preflight_or_link_out_only"
   },
   "nasa_open_apis": {
     "tool": "get_nasa_image",
-    "coverage": "NASA image catalogue metadata; other NASA open APIs remain explicit per route",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "NASA Image Library catalogue and exact original AS11-40-5903 historic scan with verified dimensions/hash and source attribution. Other images and separate NASA APIs remain distinct.",
+    "stage": "verified_public_subset",
+    "fixture": "docs/nasa-lunar-image-verification.md"
   },
   "data_nasa_gov": {
     "tool": "search_nasa_datasets",
-    "coverage": "Public NASA catalogue through CKAN; source licensing preserved",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "Public CKAN search and exact metadata with bounded pagination. The exact UZC entry links to its validated HEASARC cone resource; no original bytes or temporary URLs returned by the server.",
+    "stage": "implemented_or_link_out_subset",
+    "fixture": "docs/nasa-ckan-rights-verification.md"
   },
   "nasa_pds": {
     "tool": "get_planetary_data",
@@ -168,13 +170,15 @@
   },
   "jpl_horizons": {
     "tool": "get_ephemeris",
-    "coverage": "Natural bodies, geocentric RA/Dec",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "Bounded geocentric apparent RA/Dec for natural bodies. Historical Mars verified against original Horizons text format. Gregorian date, UT and degree metadata; no spacecraft.",
+    "stage": "verified_public_subset",
+    "fixture": "docs/jpl-horizons-verification.md"
   },
   "heasarc": {
     "tool": "query_scientific_catalogue",
-    "coverage": "Live Chandra/XMM cone searches and ICECUBEPSC catalogue via bounded binary VOTable, never follows DataLink metadata; mission raw assets separate.",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "Exact ROSAT RASS-BSC query and native TDAT cross-check, plus bounded Chandra/XMM cone and IceCube catalogue queries. Raw event files separate.",
+    "stage": "verified_public_subset",
+    "fixture": "docs/heasarc-rosat-bsc-verification.md"
   },
   "sdss": {
     "tool": "search_sdss_spectra",
@@ -188,8 +192,9 @@
   },
   "eso": {
     "tool": "search_eso_public_observations",
-    "coverage": "Bounded ObsCore public-only search path; live sample pending",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "Public ObsCore past-release-filtered results; exact native HARPS HD10700 Phase 3 spectrum and instrument samples. No proprietary access.",
+    "stage": "verified_public_subset",
+    "fixture": "docs/eso-harps-verification.md"
   },
   "alma": {
     "tool": "search_radio_observations",
@@ -219,12 +224,13 @@
   },
   "nasa_donki": {
     "tool": "get_solar_activity",
-    "coverage": "Direct NASA CCMC public event routes",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "Anonymous NASA CCMC historical FLR catalogue with versioned provenance. Native event matched to official version page. Other event types, instrument downloads and operational uses not verified.",
+    "stage": "verified_public_subset",
+    "fixture": "docs/donki-flare-verification.md"
   },
   "sdo": {
     "tool": "get_sdo_observation",
-    "coverage": "Helioviewer preview observation metadata; not JSOC FITS",
+    "coverage": "AIA 335 verified time-bounded Helioviewer browse JP2 and exact FITS-derived header. No JSOC calibrated FITS.",
     "stage": "implemented_or_link_out_subset"
   },
   "spdf": {
@@ -241,8 +247,9 @@
   },
   "icecube": {
     "tool": "search_icecube_track_candidates",
-    "coverage": "2008–18 reconstructed track candidates via HEASARC; separate DR2 release metadata, not real-time alerts or raw detector events.",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "Historical HEASARC reconstructed candidate catalogue plus distinct and exact Dataverse releases (2008–18 and DR2), CC0 and IC40 events metadata. No original files verified.",
+    "stage": "implemented_or_link_out_subset",
+    "fixture": "docs/icecube-release-metadata.md"
   },
   "breakthrough_listen": {
     "tool": "get_frb121102_bursts",
@@ -251,17 +258,18 @@
   },
   "nasa_osdr": {
     "tool": "search_space_biology",
-    "coverage": "Public mission metadata only",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "One historical NASA CRS-8 cargo mission identifier and start/end dates only; no repository study or asset access.",
+    "stage": "verified_public_subset"
   },
   "nasa_ntrs": {
     "tool": "search_technical_reports",
-    "coverage": "Public report metadata only",
-    "stage": "implemented_or_link_out_subset"
+    "coverage": "Anonymous civilian report search and exact NASA-SP-214 rights/availability metadata. Verified separate LPI scan link; original NTRS file stays link-out through the citation and its bytes remain unverified.",
+    "stage": "implemented_or_link_out_subset",
+    "fixture": "docs/ntrs-lunar-verification.md"
   },
   "arxiv": {
     "tool": "search_research_papers",
-    "coverage": "Atom query; returns source links and preprint status",
+    "coverage": "Topic or exact versioned Atom query; returns cited source links and preprint metadata. s4cmb v1 original CC BY PDF verified separately, not redistributed.",
     "stage": "implemented_or_link_out_subset"
   },
   "nasa_ads": {
@@ -271,12 +279,12 @@
   },
   "celestrak": {
     "tool": "search_orbital_objects",
-    "coverage": "Public ISS GP and explicit epoch for civilian education",
+    "coverage": "Single ISS GP identity and UTC epoch for education; durable two-hour pacing and no raw catalogue publication",
     "stage": "implemented_or_link_out_subset"
   },
   "space_track": {
     "tool": "get_source_access",
-    "coverage": "Account and terms; protected API tests pending",
+    "coverage": "Official account and terms link-out; one anonymous ISS catalogue request verified the login boundary. No authenticated adapter.",
     "stage": "implemented_or_link_out_subset"
   },
   "launch_library": {

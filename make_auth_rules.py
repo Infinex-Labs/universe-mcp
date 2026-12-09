@@ -63,6 +63,9 @@ add("mast","panstarrs_stack_cutout",search=public(ps1),download=public(ps1,"Anon
 add("mast","exclusive_access",download=gated("entitlement","MyST account and Auth.MAST token",mast,"Only an eligible user can access EAP products. The public Universe MCP does not unlock embargoed data."))
 eso="https://archive.hq.eso.org/cms/eso-data/programmatic-access/authentication-and-authorisation.html"
 add("eso","public",search=public(eso),download=public(eso))
+harps_public="https://www.eso.org/sci/observing/phase3/release_description.html"
+add("eso","harps_phase3_hd10700",search=public(harps_public,"Exact released HARPS HD10700 ObsCore metadata."),
+    download=public(harps_public,"Bounded native Phase 3 FITS read for the exact published observation. Follow ESO attribution."))
 add("eso","proprietary",search=gated("entitlement","ESO account and OAuth/OIDC token",eso,"User must already have metadata permission; public Universe MCP only handles released products."),
     download=gated("entitlement","ESO account and OAuth/OIDC token",eso,"User must already have file permission; public Universe MCP only handles released products."))
 alma="https://almascience.eso.org/alma-data/alma-data-b-1"
@@ -79,15 +82,20 @@ add("vizier","public_subset",search=public("https://cdsarc.cds.unistra.fr/viz-bi
     download=gated("rights","ESA authorization for commercial use",gaia_terms,"The named VizieR Gaia catalogue does not change ESA Gaia data terms; no bulk feed is enabled."))
 add("gaia","private_workspace",process=gated("account","ESA Gaia Archive account",gaia,"Account needed for personal workspace features; ordinary public queries don't require it."))
 add("nasa_open_apis","apod_latest",search=public("https://science.nasa.gov/wp-json/wp/v2/apod-basic/","The replacement APOD latest feed was anonymous; image reuse rights and historical date semantics are separate."))
+nasa_images="https://api.nasa.gov/"
+add("nasa_open_apis","image_library_as11",search=public(nasa_images,"Anonymous exact NASA Image and Video Library record AS11-40-5903."),
+    download=public(nasa_images,"Public original NASA JPEG checked via a bounded fetch. Credit NASA and follow the media guidelines."))
 add("nasa_open_apis","api_nasa_gov",search=gated("api_key","NASA api.nasa.gov key","https://api.nasa.gov/assets/html/authentication.html","For API routes that still require it. Some accept a quota-limited DEMO_KEY. Do not apply a global NASA credential rule."))
-add("nasa_donki","ccmc_public",search=public("https://ccmc.gsfc.nasa.gov/news/major-updates/","The direct CCMC flare probe returned data without a key. Check other DONKI operations independently."))
+add("nasa_donki","ccmc_public",search=public("https://ccmc.gsfc.nasa.gov/tools/DONKI/","Anonymous historical CCMC event catalogue. Public FLR checked against an exact provider version page. Follow CCMC publication and collaboration guidance; not an operational feed."))
 add("nasa_ads","public_service",search=gated("rights","ADS API bearer token and permission for redistribution","https://ui.adsabs.harvard.edu/help/terms/","Display official links only. A user-supplied bearer token does not authorize serving API-derived records to third parties."))
 add("nasa_ads","authorized_private",search=gated("token","ADS API bearer token","https://ui.adsabs.harvard.edu/help/api/","Private eligible API use only. The prototype does not connect to ADS or serve results."))
 st=gated("account","Space-Track registered account","https://www.space-track.org/documentation","Use eligible account authorization under Space-Track terms. Do not collect the password in chat or expose restricted tiers.")
 add("space_track","registered_api",search=st,download=st)
 add("launch_library","public_api",search=public("https://thespacedevs.com/llapi","Anonymous standard access is rate-limited."))
 add("launch_library","higher_quota",search=gated("optional_key","The Space Devs API key","https://github.com/TheSpaceDevs/Tutorials/blob/main/faqs/faq_TSD.md","Only consider a key when the standard public quota is insufficient."))
-add("sdo","helioviewer_preview",search=public("https://api.helioviewer.org/docs/v2/api/index.html"))
+hv="https://api.helioviewer.org/docs/v2/api/api_groups/jpeg2000.html"
+add("sdo","helioviewer_preview",search=public(hv,"Public time-bounded SDO AIA 335 browse catalogue with exact stored image header."),
+    download=public(hv,"Named original Helioviewer browse JP2, not calibrated FITS. Credit NASA/SDO and follow the SDO browse-use conditions."))
 add("sdo","jsoc_science_export",download=gated("portal","JSOC export registration where required","https://sdo.gsfc.nasa.gov/data/dataaccess.php","Use the official archive route and confirm the exact export registration or email flow; Helioviewer previews do not prove calibrated FITS export."))
 add("esa_planck","legacy_archive",search=gated("portal",None,"https://pla.esac.esa.int/pla/","Direct ESA archive link-out. The IRSA Planck PR3 RIMO mirror has its own route."),
     download=gated("portal",None,"https://pla.esac.esa.int/pla/","Use the official product basket/download workflow until a supported machine route is verified."))
@@ -136,6 +144,11 @@ add("nasa_lambda","released_sample",download=public("https://lambda.gsfc.nasa.go
     "Other known archive references are separate; header checks do not validate a science file."))
 add("nasa_lambda","wmap_dr5_ilc",search=public(lambda_ilc,"Known exact nine-year ILC product with native pixel query."),
     download=public(lambda_ilc,"Public native FITS map at LAMBDA; MCP reads bounded spans without rehosting. Acknowledge LAMBDA and WMAP."))
+heasarc_vo="https://heasarc.gsfc.nasa.gov/docs/vo/"
+add("heasarc","public_subset",search=public(heasarc_vo,"Public historical catalogue cone searches; original files are separate."))
+rass="https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rassbsc.html"
+add("heasarc","rassbsc",search=public(rass,"Anonymous exact ROSAT bright source record through HEASARC TAP."),
+    download=public(rass,"Original compressed TDAT fetched for an optional native row check. Cite the catalogue and HEASARC."))
 for rec in read_registry():
     i=rec["id"]
     if i not in matrix:
