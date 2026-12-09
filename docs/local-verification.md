@@ -1,35 +1,33 @@
 # Local verification
 
-Automated results below cover a local subprocess, not a model session. No
-cloud endpoint, provider credentials, or proprietary downloads were used.
-The current `dev` preview runs locally; full native client verification is pending.
+The local preview passed actual MCP calls in Claude Code and Codex on macOS.
+These checks used a local stdio server and no provider credentials or hosted MCP endpoint.
 
 ## Clean install and stdio
 
-In a fresh Python 3.12 virtual environment, the first published snapshot
-installed from `requirements.txt`, passed its 153 unit tests, and passed
-`tests/smoke_mcp.py` through the MCP SDK. The test exercises discovery, input
-validation and an actual local scientific computation. The optional launcher
-also started the server and exposed 83 tools. This is an MCP protocol check,
-not a substitute for a tool call in a particular AI client.
+The first published snapshot installed from `requirements.txt` in a fresh
+Python 3.12 environment and passed 153 unit tests plus the SDK stdio smoke.
+On the macOS worker fix, 202 unit tests and `tests/smoke_mcp.py` passed
+locally, and Linux and macOS CI passed. These protocol and CI checks are
+separate from the model-session calls below.
 
 ## Claude Code
 
-Claude Code 2.1.337 validated the optional plugin manifest and recognized the
-research skill and one stdio server registration. The isolated test checkout
-was not trusted in the actual CLI, so the native health check and a tool call
-in a normal Claude session remain unverified. Separately, the MCP SDK verified
-the same launcher and fetched samples from both planetary and sky archives.
-To verify a normal Claude Code session, follow [the plugin guide](../PLUGIN.md).
+Claude Code 2.1.339 connected to the local stdio server on macOS (Intel)
+and invoked `calculate_redshift_distance` with redshifts 0 and 0.1. The actual
+tool returned 0 and 475.87181347297934 Mpc. This verified the science-worker
+patch from [PR #35](https://github.com/Infinex-Labs/universe-mcp/pull/35)
+before it merged. The optional plugin launcher has separate SDK coverage;
+this native call used plain stdio registration.
 
 ## Codex
 
-Codex CLI 0.172.0-alpha.2 registered the server in a fresh isolated Codex home
-and listed all 83 tools through its app server. Creating the ephemeral thread
-needed to invoke a tool was blocked by that test environment's sandbox. Real
-Codex tool invocation is still unverified. The reproducible smoke is
-`python tests/smoke_codex_local.py` on an installed Codex CLI.
-
+Codex CLI 0.172.0 connected to the local stdio server on macOS (Intel) in an
+interactive session on commit `a66a446f6a62a881cb02aeca77de4e929abec5eb`.
+The actual tool call to `calculate_redshift_distance` returned 0 and
+475.87181347297934 Mpc for redshifts 0 and 0.1. The isolated app-server smoke
+(`python tests/smoke_codex_local.py`) also passed separately and is not a
+substitute for the interactive test.
 
 ## Run one real tool in each client
 
